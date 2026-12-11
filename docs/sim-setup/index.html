@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>G1 の WBC＋腕テレオペのシミュ環境を作る｜できるかの検討と、段階ごとの手順</title>
+<meta name="description" content="脚は学習済みの WBC（WBC-AGILE）に任せ、腕だけを PICO 4 Ultra で動かす Unitree G1 のシミュを、RTX 6000 Ada の PC に作る。できるかの判定、ネットワークと画面の置き方、段階ごとのスクリプトと合格の目安、観察することをまとめる。">
+<style>
+:root{
+  --paper:#F2F4F6; --sheet:#FFFFFF; --ink:#18222D; --steel:#56626E; --line:#C9D1D9; --faint:#E6EAEE;
+  --panel:#1B232C; --lamp:#F2A900;
+  --vlm:#3949AB; --vlm-t:#E8EAF6;
+  --ctl:#00796B; --ctl-t:#E0F2F1;
+  --ui:#8A5A00; --ui-t:#FFF3D6;
+  --safe:#B3261E; --safe-t:#FCE8E6;
+  --mute:#455A64; --mute-t:#ECEFF1;
+  --sans:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans JP","Noto Sans CJK JP",sans-serif;
+  --mono:"BIZ UDGothic",ui-monospace,"SFMono-Regular",Menlo,Consolas,"Noto Sans Mono CJK JP",monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:20px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.85}
+a{color:var(--vlm);text-underline-offset:.2em}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--lamp);outline-offset:2px;border-radius:2px}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+
+/* ---------- hero ---------- */
+.hero{background:var(--sheet);border-bottom:1px solid var(--line);padding:24px 0 36px}
+.crumb{margin:0 0 22px;font-size:.86rem}
+h1{font-size:clamp(1.55rem,5.4vw,2.5rem);line-height:1.42;margin:0 0 .65em;font-weight:700;letter-spacing:.01em;word-break:auto-phrase;text-wrap:balance;max-width:21em}
+h1 small{display:block;font-size:.56em;font-weight:700;color:var(--steel);margin-top:.35em;letter-spacing:0}
+.lead{max-width:41em;margin:0}
+
+/* ---------- page grid ---------- */
+.page{padding-top:26px;padding-bottom:72px}
+main{min-width:0;max-width:41rem}
+.toc{display:none}
+@media (min-width:1000px){
+  .page{display:grid;grid-template-columns:200px minmax(0,1fr);gap:60px;align-items:start}
+  .toc{display:block;position:sticky;top:24px;font-size:.88rem;line-height:1.5}
+  .toc-m{display:none}
+}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc a{display:flex;gap:.65em;align-items:center;padding:.34em 0;color:var(--steel);text-decoration:none}
+.toc a:hover{color:var(--ink)}
+.toc .fl{flex:none;display:inline-grid;place-items:center;width:2em;height:1.55em;border-radius:3px;background:#DDE3E8;color:#7A8792;font-size:.8em;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;transition:background .2s,color .2s}
+.toc a[aria-current="true"]{color:var(--ink);font-weight:700}
+.toc a[aria-current="true"] .fl{background:var(--panel);color:var(--lamp)}
+@media (prefers-reduced-motion:reduce){.toc .fl{transition:none}}
+.toc-m{margin:0 0 1.6em;border:1px solid var(--line);border-radius:6px;background:var(--sheet);font-size:.92rem}
+.toc-m summary{padding:.7em 1em;cursor:pointer;font-weight:700}
+.toc-m ul{list-style:none;margin:0;padding:0 1em .9em;line-height:1.6}
+.toc-m li{margin:.45em 0}
+
+/* ---------- text ---------- */
+section{margin:0}
+h2{display:flex;align-items:baseline;gap:.6em;font-size:1.38rem;line-height:1.45;margin:3.1em 0 .9em;font-weight:700;word-break:auto-phrase}
+section:first-of-type h2{margin-top:.2em}
+h2 .fl{flex:none;display:inline-grid;place-items:center;min-width:2em;height:1.6em;padding:0 .35em;background:var(--panel);color:var(--lamp);border-radius:4px;font-size:.8em;font-variant-numeric:tabular-nums;line-height:1}
+h3{font-size:1.06rem;line-height:1.5;margin:2.2em 0 .6em;font-weight:700;word-break:auto-phrase}
+p{margin:0 0 1.1em}
+ul,ol{margin:0 0 1.2em;padding-left:1.5em}
+li{margin:.4em 0}
+li > ul{margin:.3em 0 .3em}
+strong{font-weight:700}
+code{font-family:var(--mono);font-size:.9em;background:var(--faint);padding:.1em .35em;border-radius:3px;overflow-wrap:break-word}
+pre{margin:1.2em 0;background:var(--panel);color:#E8EDF2;padding:14px 16px;border-radius:6px;overflow-x:auto;font-family:var(--mono);font-size:.82rem;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2}
+pre code{background:none;padding:0;font-size:inherit;color:inherit;word-break:normal}
+a.r{font-size:.74em;vertical-align:super;line-height:0;text-decoration:none;margin-left:.08em;font-variant-numeric:tabular-nums}
+
+ol.verdict{list-style:none;padding:0;margin:0 0 1.4em;counter-reset:v}
+ol.verdict li{counter-increment:v;position:relative;padding-left:2.5em;margin:1.05em 0}
+ol.verdict li::before{content:counter(v);position:absolute;left:0;top:.18em;width:1.75em;height:1.75em;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.86em;line-height:1}
+
+.call{margin:1.4em 0;padding:.9em 1.1em;border-left:4px solid var(--vlm);background:var(--vlm-t);border-radius:0 6px 6px 0}
+.call.warn{border-left-color:var(--safe);background:var(--safe-t)}
+.call.plan{border-left-color:var(--ui);background:var(--ui-t)}
+.call p:last-child,.call ul:last-child{margin-bottom:0}
+
+/* ---------- tables ---------- */
+.tw{margin:1.3em 0;overflow-x:auto;background:var(--sheet);border:1px solid var(--line);border-radius:6px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.6}
+th,td{padding:.62em .8em;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+thead th{background:var(--faint);font-weight:700}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
+tbody th{font-weight:700;background:transparent}
+tr.grp th{background:var(--paper);font-size:.86em;padding:.4em .8em;color:var(--steel)}
+@media (max-width:640px){
+  table.stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  table.stack tbody tr{display:block;padding:.8em .9em;border-bottom:1px solid var(--line)}
+  table.stack tbody tr:last-child{border-bottom:0}
+  table.stack tbody th,table.stack tbody td{display:block;border:0;padding:.14em 0}
+  table.stack tbody tr > :first-child{font-weight:700;margin-bottom:.25em}
+  table.stack tbody td[data-l]::before{content:attr(data-l);font-size:.8em;font-weight:700;color:var(--steel);margin-right:.7em}
+  table.stack tr.grp{padding:.4em .9em;background:var(--paper)}
+  table.stack tr.grp th{padding:0;background:transparent}
+}
+.tnote{font-size:.86rem;color:var(--steel);line-height:1.65;margin:-.6em 0 1.4em}
+
+/* ---------- figures ---------- */
+.fig{margin:1.9em 0}
+.fig .cv{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:14px 12px}
+.fig svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+.fig figcaption{font-size:.86rem;line-height:1.65;color:var(--steel);margin-top:.65em}
+.fig text{font-family:var(--sans);fill:var(--ink);font-size:13px}
+.fig text.h{font-weight:700}
+.fig text.s{font-size:11.5px;fill:var(--steel)}
+.fig text.m{font-family:var(--mono);font-size:11px;fill:var(--steel)}
+.fig text.tv{fill:var(--vlm)}
+.fig text.tc{fill:var(--ctl)}
+.fig text.tu{fill:var(--ui)}
+@media (max-width:560px){
+  .fig{margin-left:-12px;margin-right:-12px}
+  .fig .cv{padding:12px 4px;border-radius:0;border-left:0;border-right:0}
+  .fig figcaption{padding:0 12px}
+}
+
+/* ---------- refs / footer ---------- */
+ol.refs{font-size:.86rem;line-height:1.6;padding-left:2.2em}
+ol.refs li{margin:.55em 0;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);background:var(--sheet);padding:22px 0 30px;font-size:.84rem;color:var(--steel)}
+footer p{margin:0}
+
+@media print{
+  body{background:#fff}
+  .toc,.toc-m,.crumb{display:none}
+  .page{display:block}
+  pre{white-space:pre-wrap}
+}
+
+/* ---------- badges, code comments, stages ---------- */
+pre .cm{color:#9FB0BF}
+.b{display:inline-block;font-size:.8em;font-weight:700;line-height:1.5;padding:.05em .5em;border-radius:3px;white-space:nowrap}
+.b.ok{background:var(--ctl-t);color:#00695C}
+.b.cond{background:var(--ui-t);color:var(--ui)}
+.legend{display:flex;flex-wrap:wrap;gap:.5em 1.2em;font-size:.86rem;margin:0 0 .8em;color:var(--steel)}
+.stage{background:var(--sheet);border:1px solid var(--line);border-left:5px solid var(--ctl);border-radius:6px;padding:16px 18px 6px;margin:1.6em 0}
+.stage.base{border-left-color:var(--vlm)}
+.stage.real{border-left-color:var(--ui)}
+.stage.ext{border-left-color:var(--mute)}
+.stage h3{margin:0 0 .5em;display:flex;align-items:baseline;gap:.55em;flex-wrap:wrap}
+.stage h3 .no{flex:none;display:inline-grid;place-items:center;min-width:1.9em;height:1.6em;padding:0 .3em;border-radius:4px;background:var(--ctl);color:#fff;font-size:.86em;font-variant-numeric:tabular-nums;line-height:1}
+.stage.base h3 .no{background:var(--vlm)}
+.stage.real h3 .no{background:var(--ui)}
+.stage.ext h3 .no{background:var(--mute)}
+.stage dl{margin:0}
+.stage dt{font-weight:700;font-size:.9rem;color:var(--steel);margin:.9em 0 .2em}
+.stage dt:first-child{margin-top:0}
+.stage dd{margin:0}
+.stage dd > p:last-child,.stage dd > ul:last-child,.stage dd > ol:last-child{margin-bottom:.8em}
+.stage pre{margin:.6em 0 .9em}
+.stage .tw{margin:.8em 0}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="crumb"><a href="../">資料の一覧へ</a>　｜　<a href="../roadmap/">学習ロードマップへ</a>　｜　<a href="../software/">ソフトウェア構成へ</a></p>
+    <h1>G1 の WBC＋腕テレオペのシミュ環境を作る<small>できるかの検討と、段階ごとの手順</small></h1>
+    <p class="lead">脚は学習済みの WBC に任せ、腕だけを PICO 4 Ultra で動かす Unitree G1 のシミュを、手元の RTX 6000 Ada の PC に作る。部品は NVIDIA の GR00T E2E Reference Workflow<a class="r" href="#r1">[1]</a>のもので、段階ごとのスクリプトを <a href="https://github.com/mamoru1126/study_g1_GR00T/tree/master/scripts/sim"><code>scripts/sim/</code></a> に置いた。文書の記述には出典の番号をつけ、この資料の案や推定はそうと分かるように書く。2026年12月12日作成。</p>
+  </div>
+</header>
+
+<div class="wrap page">
+  <nav class="toc" aria-label="目次"><ol>
+<li><a href="#conclusion"><span class="fl">▲</span>まとめ</a></li>
+<li><a href="#s1"><span class="fl">1</span>何を作るか</a></li>
+<li><a href="#s2"><span class="fl">2</span>できるかの判定</a></li>
+<li><a href="#s3"><span class="fl">3</span>ネットワークと画面</a></li>
+<li><a href="#s4"><span class="fl">4</span>進め方</a></li>
+<li><a href="#s5"><span class="fl">5</span>観察すること</a></li>
+<li><a href="#s6"><span class="fl">6</span>つまずいたら</a></li>
+<li><a href="#s7"><span class="fl">7</span>この後</a></li>
+<li><a href="#s8"><span class="fl">8</span>確認の状況</a></li>
+<li><a href="#refs"><span class="fl">▼</span>出典</a></li>
+  </ol></nav>
+  <main>
+    <details class="toc-m"><summary>目次</summary><ul>
+<li><a href="#conclusion">まとめ</a></li>
+<li><a href="#s1">1　何を作るか</a></li>
+<li><a href="#s2">2　できるかの判定</a></li>
+<li><a href="#s3">3　ネットワークと画面</a></li>
+<li><a href="#s4">4　進め方（段階 0〜6）</a></li>
+<li><a href="#s5">5　観察すること</a></li>
+<li><a href="#s6">6　つまずいたら</a></li>
+<li><a href="#s7">7　この後</a></li>
+<li><a href="#s8">8　確認できていること、できていないこと</a></li>
+<li><a href="#refs">出典</a></li>
+    </ul></details>
+
+    <section id="conclusion">
+      <h2>まとめ</h2>
+      <ol class="verdict">
+        <li><strong>作れる見込みは高い。</strong>公式の手順に、腕を XR で動かし、脚を学習済みの WBC（WBC-AGILE）に任せる G1 がそのまま用意されている<a class="r" href="#r3">[3]</a><a class="r" href="#r4">[4]</a>。手元の RTX 6000 Ada（48GB）は公式が推奨に挙げる GPU で、PICO 4 Ultra も対応のヘッドセットに名前がある<a class="r" href="#r2">[2]</a>。</li>
+        <li><strong>当日に確かめることは 4 つ。</strong>PC の OS とメモリ、PICO と PC を同じ LAN に置けるか、Isaac Sim の画面を操作できるか（モニターかリモートデスクトップ）、PICO の OS の版である（2 章、3 章）。</li>
+        <li><strong>進め方は 7 段階。</strong>最初の 4 段階（確認、導入、自動の確認、キーボードで歩かせる）はヘッドセットなしで進められる。各段階にスクリプトと合格の目安をつけた（4 章）。</li>
+        <li><strong>見るのは、腕を伸ばしたときに脚の WBC が踏み出すか、胴体が傾くか。</strong>記録から、骨盤の高さ、傾き、水平の移動をエピソードごとに出すスクリプトも用意した（5 章）。</li>
+        <li><strong>ただし、ここの WBC は G1 に内蔵の制御ではない。</strong>手も Dex1-1 ではないと見られる。シミュで分かるのは「学習済みの WBC と IK の腕」という組み立ての振る舞いで、手元の G1 の内蔵の制御の振る舞いではない（1 章）。</li>
+      </ol>
+    </section>
+
+    <section id="s1">
+      <h2><span class="fl">1</span>何を作るか</h2>
+      <p>公式の G1 のシミュには記録のしかたが 2 つあり、どちらも腕を Pink IK、脚を AGILE で動かす<a class="r" href="#r3">[3]</a>。ここでは、評価と同じ場面を使う Isaac Lab-Arena のほう（公式の推奨）を使う<a class="r" href="#r3">[3]</a>。Arena の G1 は、上半身と下半身の制御を 1 つの WBC の行動の項にまとめ<a class="r" href="#r5">[5]</a>、脚には Arena が版を固定した WBC-AGILE の ONNX を使う<a class="r" href="#r4">[4]</a>。WBC-AGILE は、強化学習で作った下半身の制御器と、それを作る仕組みである<a class="r" href="#r15">[15]</a>。</p>
+      <figure class="fig">
+        <div class="cv">
+          <svg viewBox="0 0 360 540" role="img" aria-labelledby="f1t">
+            <title id="f1t">作るシミュの流れ。PICO 4 Ultra のコントローラの姿勢と入力が CloudXR で PC に届き、映像がヘッドセットに返る。PC の中では、手首の目標を Pink IK が腕と手の関節に直し、スティックの移動と腰の高さの指令を WBC-AGILE が脚の関節に直す。両方が Isaac Sim の G1 を動かし、記録は HDF5 に保存され、06_review.sh で確かめる。</title>
+            <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#56626E"/></marker></defs>
+            <rect x="105" y="6" width="150" height="48" rx="6" fill="#FFF3D6" stroke="#8A5A00"/>
+            <text x="180" y="26" class="h" text-anchor="middle">PICO 4 Ultra</text>
+            <text x="180" y="44" class="s" text-anchor="middle">コントローラで操作</text>
+            <line x1="180" y1="55" x2="180" y2="95" stroke="#56626E" marker-start="url(#a1)" marker-end="url(#a1)"/>
+            <text x="190" y="72" class="s">CloudXR、同じ LAN</text>
+            <text x="190" y="88" class="s">姿勢と入力 ↓　映像 ↑</text>
+            <rect x="6" y="96" width="348" height="434" rx="8" fill="none" stroke="#C9D1D9" stroke-dasharray="6 4"/>
+            <text x="16" y="113" class="s">RTX 6000 Ada の PC：Isaac Sim ＋ Isaac Lab-Arena</text>
+            <rect x="16" y="122" width="160" height="50" rx="6" fill="#FFF3D6" stroke="#8A5A00"/>
+            <text x="96" y="142" class="h" text-anchor="middle">手首の目標</text>
+            <text x="96" y="160" class="s" text-anchor="middle">コントローラの位置と向き</text>
+            <rect x="184" y="122" width="160" height="50" rx="6" fill="#FFF3D6" stroke="#8A5A00"/>
+            <text x="264" y="142" class="h" text-anchor="middle">移動の指令</text>
+            <text x="264" y="160" class="s" text-anchor="middle">歩く、曲がる、腰の高さ</text>
+            <line x1="96" y1="173" x2="96" y2="191" stroke="#56626E" marker-end="url(#a1)"/>
+            <line x1="264" y1="173" x2="264" y2="191" stroke="#56626E" marker-end="url(#a1)"/>
+            <rect x="16" y="192" width="160" height="50" rx="6" fill="#E0F2F1" stroke="#00796B"/>
+            <text x="96" y="212" class="h" text-anchor="middle">Pink IK</text>
+            <text x="96" y="230" class="s" text-anchor="middle">腕の関節を解く</text>
+            <rect x="184" y="192" width="160" height="50" rx="6" fill="#E0F2F1" stroke="#00796B"/>
+            <text x="264" y="212" class="h" text-anchor="middle">WBC-AGILE</text>
+            <text x="264" y="230" class="s" text-anchor="middle">学習済み、ONNX</text>
+            <line x1="96" y1="243" x2="96" y2="261" stroke="#56626E" marker-end="url(#a1)"/>
+            <line x1="264" y1="243" x2="264" y2="261" stroke="#56626E" marker-end="url(#a1)"/>
+            <rect x="16" y="262" width="160" height="38" rx="6" fill="#FFFFFF" stroke="#18222D"/>
+            <text x="96" y="286" class="h" text-anchor="middle">腕と手の関節</text>
+            <rect x="184" y="262" width="160" height="38" rx="6" fill="#FFFFFF" stroke="#18222D"/>
+            <text x="264" y="286" class="h" text-anchor="middle">脚の関節</text>
+            <line x1="96" y1="301" x2="96" y2="321" stroke="#56626E" marker-end="url(#a1)"/>
+            <line x1="264" y1="301" x2="264" y2="321" stroke="#56626E" marker-end="url(#a1)"/>
+            <rect x="16" y="322" width="328" height="52" rx="6" fill="#FFFFFF" stroke="#18222D"/>
+            <text x="30" y="342" class="h">G1 の物理と描画（Isaac Sim）</text>
+            <text x="30" y="362" class="s">全身 43 の関節、頭のカメラ robot_head_cam_rgb</text>
+            <line x1="180" y1="375" x2="180" y2="393" stroke="#56626E" marker-end="url(#a1)"/>
+            <rect x="16" y="394" width="328" height="52" rx="6" fill="#ECEFF1" stroke="#455A64"/>
+            <text x="30" y="414" class="h">記録（HDF5）</text>
+            <text x="30" y="434" class="s">行動、関節の目標、状態、頭のカメラ</text>
+            <line x1="180" y1="447" x2="180" y2="465" stroke="#56626E" marker-end="url(#a1)"/>
+            <rect x="16" y="466" width="328" height="52" rx="6" fill="#E8EAF6" stroke="#3949AB"/>
+            <text x="30" y="486" class="h">06_review.sh</text>
+            <text x="30" y="506" class="s">項目の確認、骨盤の集計、動画、再生</text>
+          </svg>
+        </div>
+        <figcaption>図 1　作るシミュの流れ。コントローラの姿勢が手首の目標になり、スティックが移動と腰の高さを指令する<a class="r" href="#r3">[3]</a>。テレオペの組み立ては <code>g1_wbc_agile_pink</code> で<a class="r" href="#r4">[4]</a>、関節の数と頭のカメラの名前は<a class="r" href="#r4">[4]</a><a class="r" href="#r3">[3]</a>による。骨盤の集計はこの資料で足したもの（5 章）。</figcaption>
+      </figure>
+
+      <h3>コントローラと G1 の対応</h3>
+      <ul>
+        <li>コントローラの位置と向きが手首の目標になり、トリガー、グリップ、ボタンで指が動く。スティックで、歩く、曲がる、腰の高さを変える<a class="r" href="#r3">[3]</a>。</li>
+        <li>テレオペの行動（<code>g1_wbc_agile_pink</code>）は 23 個の数である。手の状態と手首の姿勢（骨盤から見た位置と向き）のあとに、移動の指令 [vx, vy, wz]、腰の高さ、胴体の roll、pitch、yaw の 7 つが続く<a class="r" href="#r4">[4]</a><a class="r" href="#r6">[6]</a>。</li>
+        <li>評価で GR00T が出す行動（<code>g1_wbc_agile_joint</code>）は 50 個で、43 の関節の目標と、同じ 7 つである。テレオペの記録は、変換で 43 関節の形にそろえられる<a class="r" href="#r4">[4]</a>。</li>
+      </ul>
+
+      <div class="call warn">
+        <p><strong>実機との違い（大事）</strong></p>
+        <ul>
+          <li><strong>脚の制御器が違う。</strong>ここの脚は WBC-AGILE で、G1 に内蔵の運動の制御ではない。前に話した「腕を動かすと内蔵の制御が取り戻しに来る」挙動は、このシミュには出てこない。</li>
+          <li><strong>手が違う。</strong>公式のシミュの G1 は全身で 43 の関節を持つ<a class="r" href="#r4">[4]</a>。2 本指の Dex1-1 にしては手の関節が多いので、手は Dex1-1 ではないと見られる（この資料の推定）。</li>
+          <li><strong>カメラが違う。</strong>シミュの頭のカメラ（<code>robot_head_cam_rgb</code><a class="r" href="#r3">[3]</a>）が、手元の頭の RGB カメラと同じ位置と画角とは限らない。</li>
+          <li><strong>分かること、分からないこと。</strong>分かるのは、腕を動かしたときに学習済みの WBC が体をどう支えるか。分からないのは、手元の G1 の内蔵の制御がどう振る舞うか。</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="s2">
+      <h2><span class="fl">2</span>できるかの判定</h2>
+      <p class="legend"><span><span class="b ok">満たす</span> 公式の条件に入る</span><span><span class="b cond">要確認</span> 手元の状態がまだ分からない</span></p>
+      <div class="tw"><table class="stack">
+        <thead><tr><th>項目</th><th>公式の条件</th><th>手元</th><th>判定</th></tr></thead>
+        <tbody>
+          <tr><td>GPU</td><td data-l="条件">RT コアのある RTX で 16GB 以上。RTX 6000 Ada は、シミュと方策を一緒に動かすときの推奨<a class="r" href="#r2">[2]</a></td><td data-l="手元">RTX 6000 Ada（48GB）</td><td data-l="判定"><span class="b ok">満たす</span></td></tr>
+          <tr><td>ヘッドセット</td><td data-l="条件">Meta Quest 3 と PICO 4 Ultra が、CloudXR を通してブラウザのクライアントで使える<a class="r" href="#r2">[2]</a></td><td data-l="手元">PICO 4 Ultra</td><td data-l="判定"><span class="b ok">満たす</span></td></tr>
+          <tr><td>入力</td><td data-l="条件">G1 は手の追跡、コントローラ、Manus と Vive。キーボードと SpaceMouse は記録に使えない<a class="r" href="#r2">[2]</a></td><td data-l="手元">PICO のコントローラ</td><td data-l="判定"><span class="b ok">満たす</span></td></tr>
+          <tr><td>Python と CUDA</td><td data-l="条件">Python 3.12 を uv が入れる。システムの CUDA は要らず、NVIDIA のドライバは要る<a class="r" href="#r2">[2]</a></td><td data-l="手元">uv を入れるだけ</td><td data-l="判定"><span class="b ok">満たす</span></td></tr>
+          <tr><td>OS</td><td data-l="条件">Ubuntu 22.04 か 24.04 の x86_64。推奨は 24.04<a class="r" href="#r2">[2]</a>。実機の xr_teleoperate も同じ PC で使うなら、動作確認が 20.04 と 22.04 なので<a class="r" href="#r11">[11]</a>、22.04 が両方に入る</td><td data-l="手元">未確認</td><td data-l="判定"><span class="b cond">要確認</span></td></tr>
+          <tr><td>CPU</td><td data-l="条件">4 コア以上、推奨 8 コア以上<a class="r" href="#r2">[2]</a></td><td data-l="手元">未確認</td><td data-l="判定"><span class="b cond">要確認</span></td></tr>
+          <tr><td>メモリ</td><td data-l="条件">シミュは 32GB 以上、推奨 64GB。学習は 128GB 以上を推奨<a class="r" href="#r2">[2]</a></td><td data-l="手元">未確認</td><td data-l="判定"><span class="b cond">要確認</span></td></tr>
+          <tr><td>ディスク</td><td data-l="条件">SSD 50GB 以上。データと学習まで含めると 500GB 以上を推奨<a class="r" href="#r2">[2]</a></td><td data-l="手元">未確認</td><td data-l="判定"><span class="b cond">要確認</span></td></tr>
+          <tr><td>ドライバ</td><td data-l="条件">580.95.05 が Isaac Sim 6.0 の検証の基準<a class="r" href="#r2">[2]</a></td><td data-l="手元">未確認</td><td data-l="判定"><span class="b cond">要確認</span></td></tr>
+          <tr><td>PC のネット</td><td data-l="条件">ソースコード、Python のパッケージ、GitHub、シミュの素材、Hugging Face に届く<a class="r" href="#r2">[2]</a></td><td data-l="手元">未確認</td><td data-l="判定"><span class="b cond">要確認</span></td></tr>
+          <tr><td>LAN とポート</td><td data-l="条件">ヘッドセットを PC の LAN に置く。ファイアウォールがあれば TCP 49100、48322 と UDP 47998 を開ける<a class="r" href="#r2">[2]</a></td><td data-l="手元">未確認</td><td data-l="判定"><span class="b cond">要確認</span></td></tr>
+          <tr><td>画面</td><td data-l="条件">Isaac Sim の画面で XR → Start XR を押す<a class="r" href="#r3">[3]</a></td><td data-l="手元">未確認</td><td data-l="判定"><span class="b cond">要確認</span></td></tr>
+          <tr><td>PICO の OS</td><td data-l="条件">Isaac Teleop の表では 15.4.4U 以上<a class="r" href="#r10">[10]</a>。E2E の手順は PICO の software 5.15.5 で試験した<a class="r" href="#r9">[9]</a></td><td data-l="手元">未確認</td><td data-l="判定"><span class="b cond">要確認</span></td></tr>
+        </tbody>
+      </table></div>
+      <p class="tnote">PC の側は <code>00_check_host.sh</code> がまとめて確かめる（何も入れず、何も変えない）。PICO の側は、設定のバージョン情報で見る。</p>
+      <p>いちばん替えにくい GPU とヘッドセットが公式の条件に入るので、作れる見込みは高いと判断した。残りの項目は、PC の準備とネットワークの置き方で解決できる。</p>
+    </section>
+
+    <section id="s3">
+      <h2><span class="fl">3</span>ネットワークと画面</h2>
+      <figure class="fig">
+        <div class="cv">
+          <svg viewBox="0 0 360 382" role="img" aria-labelledby="f2t">
+            <title id="f2t">ネットワークと画面の置き方。RTX 6000 Ada の PC はインターネットから導入と素材を取得する。PICO 4 Ultra は同じ LAN で PC につながり、TCP 49100 と 48322、UDP 47998 を使う。画面の操作は、モニターか、ローカルの PC からのリモートデスクトップで行う。Unitree G1 はシミュでは使わない。</title>
+            <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#56626E"/></marker></defs>
+            <rect x="105" y="6" width="150" height="48" rx="6" fill="#ECEFF1" stroke="#455A64"/>
+            <text x="180" y="26" class="h" text-anchor="middle">インターネット</text>
+            <text x="180" y="44" class="s" text-anchor="middle">GitHub、PyPI、素材</text>
+            <line x1="180" y1="105" x2="180" y2="56" stroke="#56626E" marker-end="url(#a2)"/>
+            <text x="190" y="84" class="s">導入と素材の取得</text>
+            <rect x="60" y="106" width="240" height="62" rx="6" fill="#E0F2F1" stroke="#00796B"/>
+            <text x="180" y="130" class="h" text-anchor="middle">RTX 6000 Ada の PC</text>
+            <text x="180" y="152" class="s" text-anchor="middle">Isaac Sim、CloudXR、記録</text>
+            <line x1="86" y1="170" x2="86" y2="248" stroke="#56626E" marker-start="url(#a2)" marker-end="url(#a2)"/>
+            <text x="96" y="194" class="s">同じ LAN（Wi-Fi）</text>
+            <text x="96" y="212" class="m">TCP 49100、48322</text>
+            <text x="96" y="230" class="m">UDP 47998</text>
+            <line x1="274" y1="170" x2="274" y2="248" stroke="#56626E" marker-start="url(#a2)" marker-end="url(#a2)"/>
+            <text x="282" y="204" class="s">画面の</text>
+            <text x="282" y="220" class="s">操作</text>
+            <rect x="6" y="250" width="160" height="56" rx="6" fill="#FFF3D6" stroke="#8A5A00"/>
+            <text x="86" y="273" class="h" text-anchor="middle">PICO 4 Ultra</text>
+            <text x="86" y="293" class="s" text-anchor="middle">ブラウザのクライアント</text>
+            <rect x="194" y="250" width="160" height="56" rx="6" fill="#ECEFF1" stroke="#455A64"/>
+            <text x="274" y="273" class="h" text-anchor="middle">ローカルの PC</text>
+            <text x="274" y="293" class="s" text-anchor="middle">リモートデスクトップ</text>
+            <rect x="6" y="326" width="348" height="46" rx="8" fill="none" stroke="#18222D" stroke-dasharray="6 4"/>
+            <text x="180" y="354" class="s" text-anchor="middle">Unitree G1：シミュでは使わない（つながない）</text>
+          </svg>
+        </div>
+        <figcaption>図 2　ネットワークと画面の置き方（この資料の案）。ポートは<a class="r" href="#r2">[2]</a>による。PC にモニターを直接つないで操作してもよい。</figcaption>
+      </figure>
+
+      <h3>ヘッドセットの置き場所</h3>
+      <p>公式の条件は、PC の LAN にあるヘッドセットである<a class="r" href="#r2">[2]</a>。インターネットを越えてつなぐ手順はない。いまはローカルの PC からリモートの PC に入って作業しているので、RTX 6000 Ada の PC が離れた場所にあるなら、PICO はその PC と同じ LAN の場所で使う（この資料の案）。</p>
+
+      <h3>画面</h3>
+      <p>Isaac Sim の画面（<code>--viz kit</code>）で XR → Start XR を押してから、ヘッドセットをつなぐ<a class="r" href="#r3">[3]</a>。記録中の保存ややり直しのキー（M、R など）も PC の側で押す<a class="r" href="#r3">[3]</a>。PC にモニターをつなぐか、リモートデスクトップでデスクトップごと操作する。SSH だけでは足りない。</p>
+
+      <h3>Web クライアントの 2 つの取り方</h3>
+      <div class="tw"><table class="stack">
+        <thead><tr><th>やり方</th><th>ヘッドセットで開く場所</th><th>ヘッドセットのネット</th></tr></thead>
+        <tbody>
+          <tr><td><code>local</code>（<code>--host-client</code>）</td><td data-l="開く場所">PC が配るクライアント <code>https://&lt;PC の IP&gt;:48322/client/</code><a class="r" href="#r8">[8]</a></td><td data-l="ネット">LAN だけでよい</td></tr>
+          <tr><td><code>online</code>（G1 の手順どおり）</td><td data-l="開く場所">GitHub にある Isaac Capture のクライアント（v1.3.131）を開き、PC の IP を入れる<a class="r" href="#r3">[3]</a></td><td data-l="ネット">要る</td></tr>
+        </tbody>
+      </table></div>
+      <p><code>local</code> は H2 の手順にある方法で<a class="r" href="#r8">[8]</a>、CloudXR の部分は G1 と変わらないので、G1 にも使う（この資料の案）。<code>--host-client</code> と一緒に渡す <code>--accept-eula</code> は、CloudXR のライセンス<a class="r" href="#r12">[12]</a>に確認なしで同意する<a class="r" href="#r8">[8]</a>。<code>04_cloudxr.sh</code> は、ライセンスの場所を示して同意を聞いてから起動する。</p>
+      <ul>
+        <li>クライアントでは Pico 4 Ultra の設定を選び、映像のコーデックを H.264 にしてから CONNECT を押す<a class="r" href="#r8">[8]</a>。</li>
+        <li>重いときは、72 FPS、最大 100 Mbps、片目 1792 × 1536、深度の再投影の格子 64 × 64 に下げる<a class="r" href="#r8">[8]</a>。</li>
+      </ul>
+    </section>
+
+    <section id="s4">
+      <h2><span class="fl">4</span>進め方（段階 0〜6）</h2>
+      <p>段階 0〜3 はヘッドセットなしで進められる。各段階は、合格の目安を満たしてから次へ進む。スクリプトは、このリポジトリを RTX 6000 Ada の PC に取得して、その一番上で実行する。sudo は使わない。</p>
+<pre><code>git clone https://github.com/mamoru1126/study_g1_GR00T.git
+cd study_g1_GR00T</code></pre>
+      <div class="tw"><table class="stack">
+        <thead><tr><th>段階</th><th>スクリプト</th><th>ヘッドセット</th><th>画面</th></tr></thead>
+        <tbody>
+          <tr><td>0　PC を確かめる</td><td data-l="スクリプト"><code>00_check_host.sh</code></td><td data-l="ヘッドセット">不要</td><td data-l="画面">不要</td></tr>
+          <tr><td>1　導入</td><td data-l="スクリプト"><code>01_install.sh</code></td><td data-l="ヘッドセット">不要</td><td data-l="画面">不要</td></tr>
+          <tr><td>2　自動の確認</td><td data-l="スクリプト"><code>02_validate.sh</code></td><td data-l="ヘッドセット">不要</td><td data-l="画面">不要</td></tr>
+          <tr><td>3　キーボードで歩かせる</td><td data-l="スクリプト"><code>03_drive.sh</code></td><td data-l="ヘッドセット">不要</td><td data-l="画面">要る</td></tr>
+          <tr><td>4　ヘッドセットをつなぐ</td><td data-l="スクリプト"><code>04_cloudxr.sh</code>、<code>05_record.sh --test</code></td><td data-l="ヘッドセット">要る</td><td data-l="画面">要る</td></tr>
+          <tr><td>5　記録して確かめる</td><td data-l="スクリプト"><code>05_record.sh</code>、<code>06_review.sh</code></td><td data-l="ヘッドセット">要る</td><td data-l="画面">要る</td></tr>
+          <tr><td>6　任意：Dex1 の G1</td><td data-l="スクリプト"><code>10_lerobot_setup.sh</code>、<code>11_lerobot_sim.sh</code></td><td data-l="ヘッドセット">不要（ゲームパッド）</td><td data-l="画面">要る</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="stage base">
+        <h3><span class="no">0</span>PC を確かめる</h3>
+        <dl>
+          <dt>ねらい</dt>
+          <dd><p>PC が公式の条件を満たすかを、何も変えずに確かめる。</p></dd>
+          <dt>実行</dt>
+          <dd>
+<pre><code>bash scripts/sim/00_check_host.sh</code></pre>
+          <p>OS、CPU、メモリ、ディスク、GPU とドライバ、道具、画面、PC から外への接続、ファイアウォールを見て、ヘッドセットから入力する IP を出す。</p></dd>
+          <dt>合格の目安</dt>
+          <dd><p>[不足] がない。[注意] は中身を読み、直すか、そのまま進むかを決める。</p></dd>
+        </dl>
+      </div>
+
+      <div class="stage">
+        <h3><span class="no">1</span>導入</h3>
+        <dl>
+          <dt>ねらい</dt>
+          <dd><p>E2E のリポジトリを取得し、シミュの環境を作り、確認のスクリプトを通す<a class="r" href="#r2">[2]</a>。</p></dd>
+          <dt>実行</dt>
+          <dd>
+<pre><code>bash scripts/sim/01_install.sh</code></pre>
+          <ul>
+            <li><code>~/robot-workflows/GR00T-E2E-Reference-Workflow</code> に取得し、この資料が確かめた版（2026-11-17 の main、<code>eb48c11</code>）に合わせる。最新にするなら <code>E2E_REF=main</code> を設定する。</li>
+            <li><code>uv sync --frozen</code> で環境を作る<a class="r" href="#r2">[2]</a>。uv がなければ、入れ方<a class="r" href="#r16">[16]</a>を示して止まる。</li>
+            <li>Isaac Sim のライセンスへの同意を聞いてから、確認のスクリプトを動かす。</li>
+          </ul></dd>
+          <dt>合格の目安</dt>
+          <dd><p>確認のスクリプトが <code>"status": "ok"</code> を返す。<code>"arena": "skipped"</code> でもよい<a class="r" href="#r2">[2]</a>。</p></dd>
+        </dl>
+      </div>
+
+      <div class="stage">
+        <h3><span class="no">2</span>自動の確認</h3>
+        <dl>
+          <dt>ねらい</dt>
+          <dd><p>ヘッドセットも画面もなしで、脚の WBC と記録の仕組みが動くことを確かめる。</p></dd>
+          <dt>実行</dt>
+          <dd>
+<pre><code>bash scripts/sim/02_validate.sh</code></pre>
+          <div class="tw"><table class="stack">
+            <thead><tr><th>確認</th><th>中身</th></tr></thead>
+            <tbody>
+              <tr><td><code>preflight</code></td><td data-l="中身">版、CUDA、Pink IK の依存を確かめる<a class="r" href="#r2">[2]</a></td></tr>
+              <tr><td><code>agile</code></td><td data-l="中身">公式のシーンで、手首と手を止めたまま、AGILE が落ち着く、後ろに歩く、止まる、その場で回る。倒れずに指令どおり動くかを判定する<a class="r" href="#r4">[4]</a><a class="r" href="#r6">[6]</a></td></tr>
+              <tr><td><code>arena-locomotion</code></td><td data-l="中身">同じ動きを Arena の場面で行う。脚は WBC-AGILE の ONNX<a class="r" href="#r4">[4]</a></td></tr>
+              <tr><td><code>arena-recording</code></td><td data-l="中身">Arena の 2 つの G1 で短く記録し、行動、関節の目標、頭のカメラがそろうかを見る<a class="r" href="#r4">[4]</a><a class="r" href="#r6">[6]</a></td></tr>
+              <tr><td><code>wrist</code></td><td data-l="中身">Arena の G1 で手首を小さく自動で動かしながら 300 ステップ記録し<a class="r" href="#r6">[6]</a>、頭のカメラの動画と骨盤の集計を出す（この資料で足した確認）</td></tr>
+            </tbody>
+          </table></div>
+          <p>1 つだけ動かすなら、<code>bash scripts/sim/02_validate.sh agile</code> のように名前を渡す。</p></dd>
+          <dt>合格の目安</dt>
+          <dd><p>まとめがすべて OK。<code>agile</code> と <code>arena-locomotion</code> は、骨盤の高さ 0.60〜0.90 m、傾き 0.45 rad 未満などの共通の基準で判定される<a class="r" href="#r4">[4]</a><a class="r" href="#r6">[6]</a>。<code>wrist</code> は動画で、手首が動き、体が立ったままかを見る。</p></dd>
+          <dt>メモ</dt>
+          <dd><p>初回は Isaac Sim がロボット、場面、方策の素材を取得するので時間がかかる<a class="r" href="#r7">[7]</a>。公式の確認の結果は、E2E のリポジトリの <code>test-results/</code> の下にも残る<a class="r" href="#r4">[4]</a>。</p></dd>
+        </dl>
+      </div>
+
+      <div class="stage">
+        <h3><span class="no">3</span>キーボードで歩かせる</h3>
+        <dl>
+          <dt>ねらい</dt>
+          <dd><p>画面を出して、脚の WBC の動きを自分の目で見る。</p></dd>
+          <dt>実行</dt>
+          <dd>
+<pre><code>bash scripts/sim/03_drive.sh
+bash scripts/sim/03_drive.sh arena</code></pre>
+          <div class="tw"><table>
+            <thead><tr><th>キー</th><th>動き</th></tr></thead>
+            <tbody>
+              <tr><td>上、下</td><td>前に歩く、後ろに歩く</td></tr>
+              <tr><td>左、右</td><td>曲がる</td></tr>
+              <tr><td>A、D</td><td>横に歩く</td></tr>
+              <tr><td>全部離す</td><td>止まってバランスを取る</td></tr>
+            </tbody>
+          </table></div>
+          <p class="tnote">キーの割り当ては<a class="r" href="#r7">[7]</a>による。</p></dd>
+          <dt>合格の目安</dt>
+          <dd><p>G1 が立ち、操作に応え、キーを離すとバランスを取る<a class="r" href="#r7">[7]</a>。</p></dd>
+          <dt>メモ</dt>
+          <dd><p>画面を一度クリックしてからキーを押す。止めるのは端末の Ctrl+C で、別のシミュを始める前に必ず止める<a class="r" href="#r7">[7]</a>。<code>arena</code> は評価と同じ組み立てで、Arena 自身の歩行の方策を使う<a class="r" href="#r7">[7]</a>。公式のシーンでは、<code>--hip_height</code> などの引数を後ろに続けて渡せる<a class="r" href="#r7">[7]</a>。</p></dd>
+        </dl>
+      </div>
+
+      <div class="stage real">
+        <h3><span class="no">4</span>ヘッドセットをつなぐ</h3>
+        <dl>
+          <dt>ねらい</dt>
+          <dd><p>PICO 4 Ultra をつなぎ、手首がコントローラについてくることを確かめる。保存は 1 件だけ。</p></dd>
+          <dt>実行</dt>
+          <dd>
+<pre><code><span class="cm"># 端末 1（記録が終わるまで開けたまま）</span>
+bash scripts/sim/04_cloudxr.sh local
+<span class="cm"># 端末 2</span>
+bash scripts/sim/05_record.sh --test</code></pre>
+          <ol>
+            <li>Isaac Sim の画面で XR → Start XR を押す<a class="r" href="#r3">[3]</a>。</li>
+            <li>PICO のブラウザで <code>https://&lt;PC の IP&gt;:48322/client/</code> を開き、証明書を受け入れる<a class="r" href="#r8">[8]</a>。IP の候補は端末 1 に出る。</li>
+            <li>Pico 4 Ultra の設定と H.264 を選んで CONNECT を押す<a class="r" href="#r8">[8]</a>。</li>
+            <li>記録のパネルの Play で始める<a class="r" href="#r3">[3]</a>。</li>
+          </ol></dd>
+          <dt>合格の目安</dt>
+          <dd><p>ヘッドセットに場面が映り、手首がコントローラについてくる。1 件保存されて記録が終わる（<code>--test</code> は失敗も保存する）。</p></dd>
+        </dl>
+      </div>
+
+      <div class="stage real">
+        <h3><span class="no">5</span>記録して確かめる</h3>
+        <dl>
+          <dt>ねらい</dt>
+          <dd><p>リンゴを皿に置くお手本を 10 件録り、中身と、腕を動かしたときの体の動きを確かめる。</p></dd>
+          <dt>実行</dt>
+          <dd>
+<pre><code><span class="cm"># 端末 1（つないだまま）</span>
+bash scripts/sim/04_cloudxr.sh local
+<span class="cm"># 端末 2</span>
+bash scripts/sim/05_record.sh -n 10 --hand left
+<span class="cm"># 記録が終わると端末にファイルの場所が出るので、1 行目の「日時」をそれに合わせる</span>
+f=~/robot-workflows/GR00T-E2E-Reference-Workflow/outputs/g1/recording-arena-日時.hdf5
+bash scripts/sim/06_review.sh "$f"
+bash scripts/sim/06_review.sh "$f" --replay</code></pre>
+          <div class="tw"><table>
+            <thead><tr><th>操作</th><th>結果</th></tr></thead>
+            <tbody>
+              <tr><td>XR の Play</td><td>最初のエピソードを始める。手で終えたあとの再開</td></tr>
+              <tr><td>XR の Reset</td><td>今のエピソードを終えて場面を戻す</td></tr>
+              <tr><td>キーボードの M</td><td>今のエピソードを保存する</td></tr>
+              <tr><td>キーボードの R</td><td>今のエピソードを捨ててやり直す</td></tr>
+              <tr><td>キーボードの P、O</td><td>一時停止、再開</td></tr>
+            </tbody>
+          </table></div>
+          <p class="tnote">操作は<a class="r" href="#r3">[3]</a>による。</p></dd>
+          <dt>合格の目安</dt>
+          <dd><ul>
+            <li>端末に「Recording session completed with 10 saved demo(s).」と出る<a class="r" href="#r3">[3]</a>。</li>
+            <li><code>06_review.sh</code> の項目の確認が通り、動画に手とリンゴと皿が映っている。</li>
+            <li>状態の再生で、手がリンゴを皿まで運んで離している<a class="r" href="#r3">[3]</a>。</li>
+          </ul></dd>
+          <dt>メモ</dt>
+          <dd><p>成功は自動で判定される。リンゴが皿の置き場所に入り、両手が離れ、落ち着くと成功で、少し続けて記録してから保存し、場面が戻る<a class="r" href="#r3">[3]</a>。既定では成功だけを保存して数える<a class="r" href="#r3">[3]</a>。学習に一緒に使うお手本は、すべて同じ手で録る<a class="r" href="#r3">[3]</a>。</p></dd>
+        </dl>
+      </div>
+
+      <div class="stage ext">
+        <h3><span class="no">6</span>任意：Dex1 の G1 で別の脚の制御器を見る</h3>
+        <dl>
+          <dt>ねらい</dt>
+          <dd><p>手が Dex1 の G1 を、LeRobot の MuJoCo のシミュで動かし、別の学習済みの脚の制御器を見る。PICO は使わない。</p></dd>
+          <dt>実行</dt>
+          <dd>
+<pre><code>bash scripts/sim/10_lerobot_setup.sh
+bash scripts/sim/11_lerobot_sim.sh
+bash scripts/sim/11_lerobot_sim.sh holosoma</code></pre>
+          <p>LeRobot の G1 は手が Dex1 が既定で、脚の制御器を <code>GrootLocomotionController</code>、<code>HolosomaLocomotionController</code>、<code>SonicWholeBodyController</code> から選ぶ<a class="r" href="#r13">[13]</a>。環境は conda の Python 3.12 で、pinocchio は pip ではなく conda-forge から入れる<a class="r" href="#r13">[13]</a>。</p></dd>
+          <dt>合格の目安</dt>
+          <dd><p>ゲームパッドの 9 で吊りを外しても立っていて、7 と 8 で腰の高さが変わる<a class="r" href="#r13">[13]</a>。</p></dd>
+          <dt>メモ</dt>
+          <dd><p>腕の操作は外骨格（Homunculus）向けに作られていて、PICO で腕を動かす仕組みはない<a class="r" href="#r13">[13]</a>。この段階はスクリプトにしただけで、試していない。</p></dd>
+        </dl>
+      </div>
+    </section>
+
+    <section id="s5">
+      <h2><span class="fl">5</span>観察すること</h2>
+      <p>公式の自動の確認は、手首と手を止めたまま脚を動かす<a class="r" href="#r4">[4]</a>。腕を大きく動かしたときに体がどうなるかは、自分で試して確かめる。段階 5 の記録の中で、次を 1 つずつ試す（この資料の案）。</p>
+      <div class="tw"><table class="stack">
+        <thead><tr><th>試すこと</th><th>やり方</th><th>見ること</th></tr></thead>
+        <tbody>
+          <tr><td>腕を前に伸ばす</td><td data-l="やり方">立ったまま、テーブルの奥へ手を伸ばす</td><td data-l="見ること">足が踏み出すか、胴体が前に傾くか</td></tr>
+          <tr><td>腕を横に広げる</td><td data-l="やり方">片手を真横へ伸ばす</td><td data-l="見ること">体が横に流れるか</td></tr>
+          <tr><td>低いところへ手を伸ばす</td><td data-l="やり方">スティックで腰を下げてから手を伸ばす</td><td data-l="見ること">腰の高さの指令に体がついてくるか</td></tr>
+          <tr><td>両手を速く動かす</td><td data-l="やり方">手を素早く往復させて止める</td><td data-l="見ること">揺れが収まるまでの時間</td></tr>
+          <tr><td>歩きながら腕を動かす</td><td data-l="やり方">スティックで前に歩きつつ手を動かす</td><td data-l="見ること">手先がぶれるか、歩きが乱れるか</td></tr>
+          <tr><td>課題の成功</td><td data-l="やり方">10 件を録るまでの試行の数を数える</td><td data-l="見ること">失敗の理由（落とす、届かない、踏み出す）</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>数字で見る</h3>
+      <p><code>06_review.sh</code> は、記録のエピソードごとに次の数を出し、CSV にも書く（<code>body_motion.py</code>）。<code>02_validate.sh</code> の <code>wrist</code> でも同じ数が出るので、手首を少し動かしただけのときの値を基準にして比べる。</p>
+      <div class="tw"><table class="stack">
+        <thead><tr><th>列</th><th>意味</th></tr></thead>
+        <tbody>
+          <tr><td>高さ</td><td data-l="意味">骨盤の高さの最小と最大（m）。公式の目安は 0.60〜0.90 m<a class="r" href="#r6">[6]</a></td></tr>
+          <tr><td>傾きの最大</td><td data-l="意味">骨盤の上向きの軸が、鉛直からどれだけ傾いたか。公式の目安は 0.45 rad（約 26°）未満<a class="r" href="#r6">[6]</a></td></tr>
+          <tr><td>水平の移動</td><td data-l="意味">最初の位置からの水平の距離の最大と、最後の値（m）</td></tr>
+          <tr><td>向きの変化</td><td data-l="意味">ヨー角の、最初からの変化の最大</td></tr>
+          <tr><td>歩く指令の割合</td><td data-l="意味">[vx, vy, wz] のどれかが 0.05 を超えたステップの割合。Arena の記録では、行動の末尾の 7 つから読む<a class="r" href="#r6">[6]</a></td></tr>
+        </tbody>
+      </table></div>
+      <p>歩く指令の割合がほぼ 0 % なのに水平の移動が大きいなら、腕の動きに脚の WBC が反応して踏み出したか、足が滑った。どちらかは、状態の再生で見て決める。</p>
+      <div class="call plan">
+        <p>記録の中の骨盤の姿勢の場所（<code>states/articulation/robot/root_pose</code>）と、四元数の順番（x、y、z、w）は、公式のコードを読んで決めた<a class="r" href="#r6">[6]</a>。最初の記録で、再生の見た目と数字が合うかを一度確かめる。合わなければ、<code>--wxyz</code> をつけて読み直す。</p>
+      </div>
+    </section>
+
+    <section id="s6">
+      <h2><span class="fl">6</span>つまずいたら</h2>
+      <div class="tw"><table class="stack">
+        <thead><tr><th>症状</th><th>原因と対処</th></tr></thead>
+        <tbody>
+          <tr><td>確認のスクリプトが ok にならない</td><td data-l="対処">ドライバと GPU を確かめる。A100 や H100 のように RT コアのない GPU では、シミュは動かない<a class="r" href="#r2">[2]</a></td></tr>
+          <tr><td>Arena の取得や確認で止まる</td><td data-l="対処">Arena の取り出しは版が固定されていて、違う版や、手を加えた取り出しは拒まれる。別の場所の Arena を使うなら <code>E2E_ARENA_ROOT</code> を設定する<a class="r" href="#r4">[4]</a>。取得には GitHub に届く必要がある</td></tr>
+          <tr><td>証明書を受け入れたあと、クライアントの画面が一部消える</td><td data-l="対処">ヘッドセットの OS とブラウザを更新し、開き直して証明書を受け入れ直す。PICO では software 5.15.5 で試験されている<a class="r" href="#r9">[9]</a></td></tr>
+          <tr><td>ヘッドセットがつながらない</td><td data-l="対処">同じ LAN か、ポート（TCP 49100、48322、UDP 47998）が開いているか<a class="r" href="#r2">[2]</a>、ヘッドセットから届く IP を使っているか<a class="r" href="#r8">[8]</a>、先に Start XR を押したか<a class="r" href="#r3">[3]</a>を確かめる</td></tr>
+          <tr><td>映像が重い、遅れる</td><td data-l="対処">72 FPS、最大 100 Mbps、片目 1792 × 1536、格子 64 × 64 に下げる<a class="r" href="#r8">[8]</a></td></tr>
+          <tr><td>キーボードで歩かない</td><td data-l="対処">画面を一度クリックしてからキーを押す<a class="r" href="#r7">[7]</a></td></tr>
+          <tr><td>記録に移動や腰の高さの項目がない</td><td data-l="対処">記録の方法を指定し忘れると、腰を固定した記録になり、用意された学習と評価の設定に合わない<a class="r" href="#r3">[3]</a>。<code>05_record.sh</code> は Arena を指定している</td></tr>
+          <tr><td>記録の最後でデータが拒まれる</td><td data-l="対処">手の指定を省くと（<code>auto</code>）、つかむ手が左右で混ざった記録は最後に拒まれる<a class="r" href="#r3">[3]</a>。<code>05_record.sh</code> は手を指定するので、指定した手（既定は左手）でつかむ</td></tr>
+          <tr><td>頭のカメラの映像が記録にない</td><td data-l="対処"><code>--enable_cameras</code> を忘れている。学習に要る<a class="r" href="#r3">[3]</a></td></tr>
+          <tr><td>次のシミュがおかしい</td><td data-l="対処">前のシミュを Ctrl+C で止めてから始める<a class="r" href="#r7">[7]</a></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="s7">
+      <h2><span class="fl">7</span>この後</h2>
+      <ul>
+        <li><strong>学習に進む。</strong>録ったお手本を変換し、GR00T N1.7 を追加学習し、Arena で評価する。<a href="../roadmap/">学習ロードマップ</a>の段階 5 に続く。</li>
+        <li><strong>Dex1-1 の手で同じ組み立てを試す。</strong>unitree_sim_isaaclab の <code>Isaac-Move-Cylinder-G129-Dex1-Wholebody</code> は、Dex1 の課題でただ 1 つ歩くものである。移動の指令は DDS の <code>rt/run_command/cmd</code> に、付属のスクリプト（<code>send_commands_keyboard.py</code> か <code>send_commands_8bit.py</code>）で送る。画像のサーバが実機と同じ形なので、xr_teleoperate もつなげる<a class="r" href="#r14">[14]</a>。脚を何が動かしているかは README に書かれていない<a class="r" href="#r14">[14]</a>ので、次の検討で確かめる。</li>
+        <li><strong>実機に進む前に、実機の脚の扱いを決める。</strong>内蔵の運動の制御のまま腕を動かすか、自分の WBC にするかである。このシミュの WBC-AGILE の振る舞いは、内蔵の制御の振る舞いとは別物である（1 章）。</li>
+      </ul>
+    </section>
+
+    <section id="s8">
+      <h2><span class="fl">8</span>確認できていること、できていないこと</h2>
+      <div class="tw"><table class="stack">
+        <thead><tr><th>項目</th><th>状態</th><th>中身</th></tr></thead>
+        <tbody>
+          <tr><td>公式の手順の記述</td><td data-l="状態">確認済み</td><td data-l="中身">2026-12-12 に、E2E のリポジトリのコミット <code>eb48c11</code>（2026-11-17）の文書とスクリプトを読み<a class="r" href="#r6">[6]</a>、公開中の文書とも照らした</td></tr>
+          <tr><td>スクリプトの文法</td><td data-l="状態">確認済み</td><td data-l="中身"><code>bash -n</code> で全部を確かめた。ShellCheck は使えなかった</td></tr>
+          <tr><td>スクリプトの流れ</td><td data-l="状態">一部</td><td data-l="中身">この資料を書いた環境（GPU なし）で、公式の道具を偽物に置き換え、渡す引数と順番を確かめた。<code>00_check_host.sh</code> は実際に動かした</td></tr>
+          <tr><td>骨盤の集計</td><td data-l="状態">一部</td><td data-l="中身">作った試しのデータで計算を確かめた。本物の記録の項目の場所は、公式のコードからの推定<a class="r" href="#r6">[6]</a></td></tr>
+          <tr><td>手元の PC での動作</td><td data-l="状態">未確認</td><td data-l="中身">何も実行していない</td></tr>
+          <tr><td><code>--host-client</code> を G1 に使うこと</td><td data-l="状態">案</td><td data-l="中身">公式の文書は H2 の手順に書いている<a class="r" href="#r8">[8]</a></td></tr>
+          <tr><td>PICO の OS の版</td><td data-l="状態">未確認</td><td data-l="中身">2 つの文書で書き方が違う<a class="r" href="#r9">[9]</a><a class="r" href="#r10">[10]</a></td></tr>
+          <tr><td>公式のシミュの G1 の手の型</td><td data-l="状態">推定</td><td data-l="中身">関節の数から、Dex1-1 ではないと見た</td></tr>
+          <tr><td>段階 6（LeRobot）</td><td data-l="状態">未確認</td><td data-l="中身">文書の手順をスクリプトにしただけ<a class="r" href="#r13">[13]</a></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="refs">
+      <h2>出典</h2>
+      <ol class="refs">
+        <li id="r1">NVIDIA, "GR00T E2E Reference Workflow"（main）. <a href="https://nvidia-isaac.github.io/GR00T-E2E-Reference-Workflow/">nvidia-isaac.github.io/GR00T-E2E-Reference-Workflow</a></li>
+        <li id="r2">同, "Installation". <a href="https://nvidia-isaac.github.io/GR00T-E2E-Reference-Workflow/installation.html">installation.html</a></li>
+        <li id="r3">同, "G1 Demonstration Recording". <a href="https://nvidia-isaac.github.io/GR00T-E2E-Reference-Workflow/how-to/record-demonstrations.html">how-to/record-demonstrations.html</a></li>
+        <li id="r4">同, "Developer Guide". <a href="https://nvidia-isaac.github.io/GR00T-E2E-Reference-Workflow/reference/development.html">reference/development.html</a></li>
+        <li id="r5">同, "Architecture". <a href="https://nvidia-isaac.github.io/GR00T-E2E-Reference-Workflow/explanation/architecture.html">explanation/architecture.html</a></li>
+        <li id="r6">NVIDIA, "GR00T-E2E-Reference-Workflow" のソースコード（コミット <code>eb48c11</code>、2026-11-17）。<code>scripts/record_demos.py</code>、<code>src/e2e_robot_workflows/arena/g1_actions.py</code>、<code>tools/simulation/agile_validation.py</code>、<code>tools/simulation/check_arena_recording.py</code> など. <a href="https://github.com/nvidia-isaac/GR00T-E2E-Reference-Workflow/tree/eb48c112abbf712b8fc6046e750effe24361528e">github.com/nvidia-isaac/GR00T-E2E-Reference-Workflow/tree/eb48c11…</a></li>
+        <li id="r7">同, "G1 Simulation". <a href="https://nvidia-isaac.github.io/GR00T-E2E-Reference-Workflow/tutorials/getting-started.html">tutorials/getting-started.html</a></li>
+        <li id="r8">同, "H2 Demonstration Recording"（CloudXR の起動と、Web クライアントを PC から配る手順）. <a href="https://nvidia-isaac.github.io/GR00T-E2E-Reference-Workflow/how-to/record-h2-demonstrations.html">how-to/record-h2-demonstrations.html</a></li>
+        <li id="r9">同, "Troubleshooting". <a href="https://nvidia-isaac.github.io/GR00T-E2E-Reference-Workflow/reference/troubleshooting.html">reference/troubleshooting.html</a></li>
+        <li id="r10">NVIDIA, Isaac Teleop の文書, "Ecosystem"（対応する機器）. <a href="https://nvidia.github.io/IsaacTeleop/main/overview/ecosystem.html">nvidia.github.io/IsaacTeleop/main/overview/ecosystem.html</a></li>
+        <li id="r11">Unitree Robotics, "xr_teleoperate"（README）. <a href="https://github.com/unitreerobotics/xr_teleoperate">github.com/unitreerobotics/xr_teleoperate</a></li>
+        <li id="r12">NVIDIA, CloudXR のライセンス（Isaac Capture、release/1.3.x）. <a href="https://github.com/NVIDIA/IsaacCapture/blob/release/1.3.x/deps/cloudxr/CLOUDXR_LICENSE">github.com/NVIDIA/IsaacCapture/…/CLOUDXR_LICENSE</a></li>
+        <li id="r13">Hugging Face, LeRobot の文書, "Unitree G1". <a href="https://huggingface.co/docs/lerobot/en/unitree_g1">huggingface.co/docs/lerobot/en/unitree_g1</a></li>
+        <li id="r14">Unitree Robotics, "unitree_sim_isaaclab"（README）. <a href="https://github.com/unitreerobotics/unitree_sim_isaaclab">github.com/unitreerobotics/unitree_sim_isaaclab</a></li>
+        <li id="r15">NVIDIA, "WBC-AGILE"（README）. <a href="https://github.com/nvidia-isaac/WBC-AGILE">github.com/nvidia-isaac/WBC-AGILE</a>。論文は arXiv:2603.20147</li>
+        <li id="r16">Astral, "Installing uv". <a href="https://docs.astral.sh/uv/getting-started/installation/">docs.astral.sh/uv/getting-started/installation</a></li>
+      </ol>
+      <p>図は文書の説明をもとにこの資料で描いたもので、流れを簡単にするために省いた部品がある。</p>
+    </section>
+  </main>
+</div>
+<footer>
+  <div class="wrap">
+    <p>2026年12月12日作成。<a href="https://github.com/mamoru1126/study_g1_GR00T">mamoru1126/study_g1_GR00T</a></p>
+  </div>
+</footer>
+<script>
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  if(!links.length || !('IntersectionObserver' in window)) return;
+  var map = {};
+  links.forEach(function(a){ map[a.getAttribute('href').slice(1)] = a; });
+  var secs = Object.keys(map).map(function(id){ return document.getElementById(id); }).filter(Boolean);
+  var current = null;
+  function set(id){
+    if(current === id) return;
+    current = id;
+    links.forEach(function(a){ a.removeAttribute('aria-current'); });
+    if(map[id]) map[id].setAttribute('aria-current','true');
+  }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if(e.isIntersecting) set(e.target.id); });
+  }, { rootMargin: '-10% 0px -75% 0px' });
+  secs.forEach(function(s){ io.observe(s); });
+  set(secs[0].id);
+})();
+</script>
+</body>
+</html>

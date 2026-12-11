@@ -166,9 +166,9 @@ footer p{margin:0}
 <body>
 <header class="hero">
   <div class="wrap">
-    <p class="crumb"><a href="../">資料の一覧へ</a>　｜　<a href="../software/">ソフトウェア構成へ</a></p>
+    <p class="crumb"><a href="../">資料の一覧へ</a>　｜　<a href="../software/">ソフトウェア構成へ</a>　｜　<a href="../sim-setup/">シミュ環境の手順へ</a></p>
     <h1>Unitree G1 と GR00T N1.7 の学習ロードマップ<small>何ができるか、どの順で進めるか</small></h1>
-    <p class="lead">NVIDIA の GR00T E2E Reference Workflow<a class="r" href="#r1">[1]</a>（G1 に「リンゴを皿に置く」を覚えさせる手順を、テレオペ、学習、評価、実機まで通したもの）で GR00T の使い方を学び、手元の G1 では Unitree の公式の道具で同じ流れを通す、という順路をまとめる。文書に書いてあることには出典の番号をつけ、この資料の見立てや計画はそうと分かるように書く。2026年12月11日作成、同日更新（機材の確認を反映）。</p>
+    <p class="lead">NVIDIA の GR00T E2E Reference Workflow<a class="r" href="#r1">[1]</a>（G1 に「リンゴを皿に置く」を覚えさせる手順を、テレオペ、学習、評価、実機まで通したもの）で GR00T の使い方を学び、手元の G1 では Unitree の公式の道具で同じ流れを通す、という順路をまとめる。文書に書いてあることには出典の番号をつけ、この資料の見立てや計画はそうと分かるように書く。2026年12月11日作成、同日更新（機材の確認を反映）、12月12日更新（シミュ環境の手順へのリンク）。</p>
     <ul class="kit" aria-label="手元の機材">
       <li><b>ロボット</b>Unitree G1</li>
       <li><b>手</b>Dex1-1（2 本指のグリッパー）</li>
@@ -364,7 +364,7 @@ footer p{margin:0}
         <h3><span class="no">1</span>環境を作る</h3>
         <dl>
           <dt>ねらい</dt>
-          <dd><p>RTX 6000 Ada の PC で、公式の手順の道具が動く状態にする。</p></dd>
+          <dd><p>RTX 6000 Ada の PC で、公式の手順の道具が動く状態にする。段階 1、3、4 を、できるかの検討と段階ごとのスクリプトにまとめたものが<a href="../sim-setup/">シミュ環境の手順</a>にある。</p></dd>
           <dt>やること</dt>
           <dd><ol>
             <li>Ubuntu、NVIDIA のドライバ、Git、uv を入れる。公式の動作環境は Ubuntu 22.04 か 24.04 の x86_64<a class="r" href="#r2">[2]</a>。xr_teleoperate の動作確認は Ubuntu 20.04 と 22.04 なので<a class="r" href="#r28">[28]</a>、同じ PC で両方を使うなら 22.04 にしておくと迷わない（この資料の案）。</li>
@@ -655,7 +655,7 @@ python teleop_hand_and_arm.py --input-mode=controller --arm=G1_29 --ee=dex1 --re
 </div>
 <footer>
   <div class="wrap">
-    <p>2026年12月11日作成、同日更新。<a href="https://github.com/mamoru1126/study_g1_GR00T">mamoru1126/study_g1_GR00T</a></p>
+    <p>2026年12月11日作成、12月12日更新。<a href="https://github.com/mamoru1126/study_g1_GR00T">mamoru1126/study_g1_GR00T</a></p>
   </div>
 </footer>
 <script>
