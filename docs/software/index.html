@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>Unitree G1 と GR00T のソフトウェア構成｜シミュレーション、実機、手元の機材での配置</title>
-<meta name="description" content="GR00T E2E Reference Workflow を構成するソフトウェアの関係を、シミュレーションと実機に分けて整理する。Thor がない場合の候補と、手元の機材への割り当ての案も載せる。">
+<meta name="description" content="GR00T E2E Reference Workflow と、Dex1-1 の G1 で使う Unitree の公式の道具の構成を、シミュレーションと実機に分けて整理する。手元の機材への割り当ての案も載せる。">
 <style>
 :root{
   --paper:#F2F4F6; --sheet:#FFFFFF; --ink:#18222D; --steel:#56626E; --line:#C9D1D9; --faint:#E6EAEE;
@@ -136,7 +136,7 @@ footer p{margin:0}
   <div class="wrap">
     <p class="crumb"><a href="../">資料の一覧へ</a>　｜　<a href="../roadmap/">学習ロードマップへ</a></p>
     <h1>Unitree G1 と GR00T のソフトウェア構成<small>シミュレーション、実機、手元の機材での配置</small></h1>
-    <p class="lead">NVIDIA の GR00T E2E Reference Workflow<a class="r" href="#r1">[1]</a>を構成するソフトウェアが、どうつながって動くかを整理する。1〜3 章と 6〜7 章は公式の文書の記述、4 章の比べ方と 5 章の割り当ては文書をもとにしたこの資料の案で、区別して書く。進め方は<a href="../roadmap/">学習ロードマップ</a>にまとめた。2026年12月11日作成。</p>
+    <p class="lead">GR00T の使い方を学ぶ NVIDIA の GR00T E2E Reference Workflow<a class="r" href="#r1">[1]</a>と、手元の G1（Dex1-1 のグリッパー、頭の RGB カメラ）で使う Unitree の公式の道具が、それぞれどうつながって動くかを整理する。文書の記述には出典の番号をつけ、6 章の割り当てなど、この資料の案はそうと分かるように書く。進め方は<a href="../roadmap/">学習ロードマップ</a>にまとめた。2026年12月11日作成、同日更新（機材の確認を反映）。</p>
   </div>
 </header>
 
@@ -144,37 +144,39 @@ footer p{margin:0}
   <nav class="toc" aria-label="目次"><ol>
 <li><a href="#conclusion"><span class="fl">▲</span>まとめ</a></li>
 <li><a href="#s1"><span class="fl">1</span>全体像</a></li>
-<li><a href="#s2"><span class="fl">2</span>シミュレーション</a></li>
-<li><a href="#s3"><span class="fl">3</span>実機（Thor）</a></li>
-<li><a href="#s4"><span class="fl">4</span>Thor がないとき</a></li>
-<li><a href="#s5"><span class="fl">5</span>手元の機材への割り当て</a></li>
-<li><a href="#s6"><span class="fl">6</span>データの約束ごと</a></li>
-<li><a href="#s7"><span class="fl">7</span>ソフトウェアと版</a></li>
-<li><a href="#s8"><span class="fl">8</span>確認の状況</a></li>
+<li><a href="#s2"><span class="fl">2</span>公式のシミュ</a></li>
+<li><a href="#s3"><span class="fl">3</span>Dex1 の道</a></li>
+<li><a href="#s4"><span class="fl">4</span>公式の実機（参考）</a></li>
+<li><a href="#s5"><span class="fl">5</span>経路の比較</a></li>
+<li><a href="#s6"><span class="fl">6</span>手元の機材への割り当て</a></li>
+<li><a href="#s7"><span class="fl">7</span>データの約束ごと</a></li>
+<li><a href="#s8"><span class="fl">8</span>ソフトウェアと版</a></li>
+<li><a href="#s9"><span class="fl">9</span>確認の状況</a></li>
 <li><a href="#refs"><span class="fl">▼</span>出典</a></li>
   </ol></nav>
   <main>
     <details class="toc-m"><summary>目次</summary><ul>
 <li><a href="#conclusion">まとめ</a></li>
 <li><a href="#s1">1　全体像</a></li>
-<li><a href="#s2">2　シミュレーションの構成</a></li>
-<li><a href="#s3">3　実機の構成（公式：Thor）</a></li>
-<li><a href="#s4">4　Thor がないときの候補</a></li>
-<li><a href="#s5">5　手元の機材への割り当て（案）</a></li>
-<li><a href="#s6">6　データの約束ごと</a></li>
-<li><a href="#s7">7　ソフトウェアと版の一覧</a></li>
-<li><a href="#s8">8　確認できていること、できていないこと</a></li>
+<li><a href="#s2">2　公式のシミュの構成</a></li>
+<li><a href="#s3">3　Dex1 の道の構成（手元の G1）</a></li>
+<li><a href="#s4">4　公式の実機の構成（参考）</a></li>
+<li><a href="#s5">5　経路の比較</a></li>
+<li><a href="#s6">6　手元の機材への割り当て（案）</a></li>
+<li><a href="#s7">7　データの約束ごと</a></li>
+<li><a href="#s8">8　ソフトウェアと版の一覧</a></li>
+<li><a href="#s9">9　確認できていること、できていないこと</a></li>
 <li><a href="#refs">出典</a></li>
     </ul></details>
 
     <section id="conclusion">
       <h2>まとめ</h2>
       <ol class="verdict">
-        <li><strong>5 つの層でできている。</strong>集める（テレオペ）→ データ（変換）→ 学習（Isaac-GR00T）→ 評価（Isaac Lab-Arena）→ 動かす（Isaac ROS）。層の間は、HDF5、MCAP、LeRobot の形式、チェックポイント、LEAPP の束というファイルと、ZMQ の通信でつながる<a class="r" href="#r3">[3]</a><a class="r" href="#r8">[8]</a><a class="r" href="#r17">[17]</a>。</li>
-        <li><strong>上半身と下半身を分けて動かす。</strong>上半身はテレオペのときは人と IK、自律のときは GR00T が動かす。下半身のバランスは、強化学習で作った AGILE が常に受け持つ<a class="r" href="#r9">[9]</a>。</li>
-        <li><strong>速さの違うループが重なっている。</strong>実機では AGILE が 200 Hz で回り、GR00T の出力の周期の設定（<code>publish_rate</code>）は既定で 5 Hz である<a class="r" href="#r23">[23]</a>。シミュでは物理が 200 Hz、制御が 50 Hz である<a class="r" href="#r15">[15]</a>。</li>
-        <li><strong>シミュは RTX 6000 の PC 1 台で全部動く。</strong>公式の手順の道具は Linux の x86_64 で動く<a class="r" href="#r2">[2]</a>。実機は、公式どおりなら Jetson AGX Thor を G1 に Ethernet で直結し、その上の Isaac ROS で動かす<a class="r" href="#r10">[10]</a>。</li>
-        <li><strong>Thor がない場合の候補は 2 つある。</strong>SONIC を使う経路と、Isaac ROS の構成を x86 の PC で組む経路である。どちらも、公式の検証の外になる部分がある（<a href="#s4">4 章</a>）。</li>
+        <li><strong>どちらの道も、同じ 5 つの層でできている。</strong>集める（テレオペ）→ データ（変換）→ 学習 → 評価 → 動かす。層の間は、記録のファイル、LeRobot の形式のデータ、チェックポイントでつながる<a class="r" href="#r3">[3]</a><a class="r" href="#r31">[31]</a>。</li>
+        <li><strong>公式のシミュは、RTX 6000 Ada の PC 1 台で全部動く。</strong>公式の手順の道具は Linux の x86_64 で動き<a class="r" href="#r2">[2]</a>、学習の構成も RTX 6000 Ada 1 枚で書かれている<a class="r" href="#r7">[7]</a>。</li>
+        <li><strong>手元の G1 は、Unitree の公式の道具の構成にする。</strong>ホストの PC で xr_teleoperate が腕と Dex1 を動かして記録し<a class="r" href="#r27">[27]</a>、unitree_IL_lerobot が変換、学習、実機での実行を受け持つ<a class="r" href="#r31">[31]</a>。G1 の開発用の計算機ではカメラのサーバを動かす。Dex1-1 には、別のリポジトリの dex1_1_service も要る<a class="r" href="#r27">[27]</a>。</li>
+        <li><strong>同じ道具をシミュで先に試せる。</strong>unitree_sim_isaaclab は、実機と同じ DDS の話題と、同じ形の画像のサーバを使う<a class="r" href="#r28">[28]</a>。</li>
+        <li><strong>公式の実機の構成（Thor、Isaac ROS）は参考にとどめる。</strong>Dex3-1 の手と頭の RealSense が前提で<a class="r" href="#r9">[9]</a>、手元の G1 には合わない。</li>
       </ol>
     </section>
 
@@ -183,54 +185,55 @@ footer p{margin:0}
       <figure class="fig">
         <div class="cv">
           <svg viewBox="0 0 360 444" role="img" aria-labelledby="f1t">
-            <title id="f1t">5 つの層。1 集める（テレオペ）から HDF5 と MCAP が出て、2 データ（変換）で LeRobot の形式になり、3 学習でチェックポイントになり、4 評価を経て、LEAPP の束として 5 動かす（実機）へ渡る。</title>
+            <title id="f1t">5 つの層。1 集めるで記録が出て、2 データで LeRobot の形式になり、3 学習でチェックポイントになり、4 シミュで評価し、5 実機で動かす。</title>
             <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#56626E"/></marker></defs>
             <rect x="20" y="8" width="320" height="60" rx="6" fill="#FFF3D6" stroke="#8A5A00"/>
             <text x="34" y="29" class="h">1　集める（テレオペ）</text>
-            <text x="34" y="47" class="s">PICO 4 Ultra → Isaac Capture・CloudXR</text>
-            <text x="34" y="62" class="s">→ IK（腕）＋ AGILE（脚）→ G1（シミュ／実機）</text>
+            <text x="34" y="47" class="s">PICO 4 Ultra → テレオペの道具 → G1</text>
+            <text x="34" y="62" class="s">公式：Isaac Capture　Dex1 の道：xr_teleoperate</text>
             <line x1="180" y1="68" x2="180" y2="99" stroke="#56626E" marker-end="url(#a1)"/>
-            <text x="192" y="88" class="s">HDF5・MCAP</text>
+            <text x="192" y="88" class="s">記録のファイル</text>
             <rect x="20" y="100" width="320" height="60" rx="6" fill="#ECEFF1" stroke="#455A64"/>
             <text x="34" y="121" class="h">2　データ（変換）</text>
-            <text x="34" y="139" class="s">HDF5・MCAP → LeRobot の形式</text>
-            <text x="34" y="154" class="s">AutoData で増やす（シミュ、任意）</text>
+            <text x="34" y="139" class="s">HDF5・MCAP・JSON → LeRobot の形式</text>
+            <text x="34" y="154" class="s">公式：E2E の道具　Dex1 の道：unitree_IL_lerobot</text>
             <line x1="180" y1="160" x2="180" y2="191" stroke="#56626E" marker-end="url(#a1)"/>
             <text x="192" y="180" class="s">LeRobot の形式</text>
             <rect x="20" y="192" width="320" height="60" rx="6" fill="#E8EAF6" stroke="#3949AB"/>
-            <text x="34" y="213" class="h">3　学習（Isaac-GR00T）</text>
-            <text x="34" y="231" class="s">GR00T N1.7 を追加学習</text>
-            <text x="34" y="246" class="s">RTX 6000 Ada で 20,000 ステップ 2〜3 時間</text>
+            <text x="34" y="213" class="h">3　学習</text>
+            <text x="34" y="231" class="s">GR00T N1.7（Isaac-GR00T、LeRobot）、ACT など</text>
+            <text x="34" y="246" class="s">RTX 6000 Ada（48GB）</text>
             <line x1="180" y1="252" x2="180" y2="283" stroke="#56626E" marker-end="url(#a1)"/>
             <text x="192" y="272" class="s">チェックポイント</text>
             <rect x="20" y="284" width="320" height="60" rx="6" fill="#E0F2F1" stroke="#00796B"/>
-            <text x="34" y="305" class="h">4　評価（Isaac Lab-Arena）</text>
-            <text x="34" y="323" class="s">方策のサーバ（ZMQ）と、並列の評価</text>
-            <text x="34" y="338" class="s">成功率を 100 エピソードで測る</text>
+            <text x="34" y="305" class="h">4　評価（シミュ）</text>
+            <text x="34" y="323" class="s">公式：Isaac Lab-Arena</text>
+            <text x="34" y="338" class="s">Dex1 の道：unitree_sim_isaaclab</text>
             <line x1="180" y1="344" x2="180" y2="375" stroke="#56626E" marker-end="url(#a1)"/>
-            <text x="192" y="364" class="s">LEAPP の束</text>
+            <text x="192" y="364" class="s">確かめた方策</text>
             <rect x="20" y="376" width="320" height="60" rx="6" fill="#FCE8E6" stroke="#B3261E"/>
-            <text x="34" y="397" class="h">5　動かす（Isaac ROS、実機）</text>
-            <text x="34" y="415" class="s">Thor の上で GR00T（上半身）</text>
-            <text x="34" y="430" class="s">と AGILE（下半身、200 Hz）</text>
+            <text x="34" y="397" class="h">5　動かす（実機）</text>
+            <text x="34" y="415" class="s">Dex1 の道：eval_g1.py（unitree_IL_lerobot）</text>
+            <text x="34" y="430" class="s">公式（参考）：Thor の上の Isaac ROS</text>
           </svg>
         </div>
-        <figcaption>図 1　5 つの層と、層の間で受け渡すもの。シミュの道は 4 の評価で終わり、実機の道は 4 の代わりに実機で評価して 5 へ進む<a class="r" href="#r3">[3]</a>。</figcaption>
+        <figcaption>図 1　5 つの層と、層の間で受け渡すもの。公式のシミュの道は 4 の評価で終わる<a class="r" href="#r3">[3]</a>。手元の G1 では、Dex1 の道で 5 まで進む。</figcaption>
       </figure>
       <div class="tw"><table class="stack">
-        <thead><tr><th>層</th><th>入力 → 出力</th><th>主なソフトウェア</th><th>動く場所</th></tr></thead>
+        <thead><tr><th>層</th><th>公式の手順（シミュで学ぶ）</th><th>Dex1 の道（手元の G1）</th></tr></thead>
         <tbody>
-          <tr><td>1　集める</td><td data-l="入出力">人の操作 → HDF5（シミュ）、MCAP（実機）</td><td data-l="ソフト">Isaac Capture、CloudXR、Pink IK、AGILE、Isaac Lab-Arena、Isaac ROS<a class="r" href="#r3">[3]</a><a class="r" href="#r10">[10]</a></td><td data-l="場所">シミュは x86 の PC、実機は Thor</td></tr>
-          <tr><td>2　データ</td><td data-l="入出力">HDF5、MCAP → LeRobot の形式</td><td data-l="ソフト">E2E の変換の道具、AutoData<a class="r" href="#r5">[5]</a><a class="r" href="#r6">[6]</a></td><td data-l="場所">x86 の PC（実機のデータは Thor でも可<a class="r" href="#r40">[40]</a>）</td></tr>
-          <tr><td>3　学習</td><td data-l="入出力">LeRobot の形式 → チェックポイント</td><td data-l="ソフト">Isaac-GR00T<a class="r" href="#r7">[7]</a></td><td data-l="場所">x86 の PC（GPU のメモリ 40〜48GB）<a class="r" href="#r7">[7]</a><a class="r" href="#r12">[12]</a></td></tr>
-          <tr><td>4　評価</td><td data-l="入出力">チェックポイント → 成功率</td><td data-l="ソフト">GR00T の方策のサーバ、Isaac Lab-Arena<a class="r" href="#r8">[8]</a></td><td data-l="場所">x86 の PC</td></tr>
-          <tr><td>5　動かす</td><td data-l="入出力">LEAPP の束 → 実機の動き</td><td data-l="ソフト">gr00t-leapp-export、Isaac ROS<a class="r" href="#r13">[13]</a><a class="r" href="#r14">[14]</a></td><td data-l="場所">書き出しは x86 の PC、実行は Thor</td></tr>
+          <tr><td>1　集める</td><td data-l="公式">Isaac Capture、CloudXR、Pink IK、AGILE、Isaac Lab-Arena<a class="r" href="#r3">[3]</a><a class="r" href="#r5">[5]</a></td><td data-l="Dex1 の道">xr_teleoperate と、G1 の上の teleimager<a class="r" href="#r27">[27]</a></td></tr>
+          <tr><td>2　データ</td><td data-l="公式">HDF5 → LeRobot の形式。AutoData で増やせる<a class="r" href="#r5">[5]</a><a class="r" href="#r6">[6]</a></td><td data-l="Dex1 の道">JSON のエピソード → LeRobot の形式（unitree_IL_lerobot）<a class="r" href="#r31">[31]</a></td></tr>
+          <tr><td>3　学習</td><td data-l="公式">Isaac-GR00T で GR00T N1.7<a class="r" href="#r7">[7]</a></td><td data-l="Dex1 の道">unitree_IL_lerobot で ACT など<a class="r" href="#r31">[31]</a>。GR00T N1.7 は Isaac-GR00T<a class="r" href="#r17">[17]</a>か、LeRobot 0.6.0 以降<a class="r" href="#r33">[33]</a></td></tr>
+          <tr><td>4　評価</td><td data-l="公式">GR00T の方策のサーバと Isaac Lab-Arena<a class="r" href="#r8">[8]</a></td><td data-l="Dex1 の道">unitree_sim_isaaclab と、シミュの評価のスクリプト<a class="r" href="#r28">[28]</a><a class="r" href="#r31">[31]</a></td></tr>
+          <tr><td>5　動かす</td><td data-l="公式">Thor の上の Isaac ROS（Dex3-1 が前提）<a class="r" href="#r9">[9]</a></td><td data-l="Dex1 の道">unitree_IL_lerobot の実機の実行のスクリプト<a class="r" href="#r31">[31]</a></td></tr>
         </tbody>
       </table></div>
     </section>
 
     <section id="s2">
-      <h2><span class="fl">2</span>シミュレーションの構成</h2>
+      <h2><span class="fl">2</span>公式のシミュの構成</h2>
+      <p>GR00T の使い方を学ぶための構成である。シミュの G1 の手は手元と違うので、ここでのデータや方策は実機に持っていかない。</p>
       <figure class="fig">
         <div class="cv">
           <svg viewBox="0 0 360 522" role="img" aria-labelledby="f2t">
@@ -242,7 +245,7 @@ footer p{margin:0}
             <line x1="180" y1="55" x2="180" y2="99" stroke="#56626E" marker-start="url(#a2)" marker-end="url(#a2)"/>
             <text x="190" y="70" class="s">Wi-Fi、同じ LAN</text>
             <rect x="6" y="80" width="348" height="434" rx="8" fill="none" stroke="#C9D1D9" stroke-dasharray="6 4"/>
-            <text x="16" y="96" class="s">RTX 6000 の PC（x86_64、Ubuntu）</text>
+            <text x="16" y="96" class="s">RTX 6000 Ada の PC（x86_64、Ubuntu）</text>
             <rect x="16" y="100" width="328" height="46" rx="6" fill="#ECEFF1" stroke="#455A64"/>
             <text x="30" y="119" class="h">CloudXR ランタイム</text>
             <text x="30" y="137" class="m">uv run python -m isaacteleop.cloudxr</text>
@@ -279,9 +282,8 @@ footer p{margin:0}
             <text x="16" y="494" class="s">シミュと方策のサーバは、別々に固定した環境で動く</text>
           </svg>
         </div>
-        <figcaption>図 2　シミュレーションの構成。全部が RTX 6000 の PC 1 台で動く。点線の AutoData は通らなくてもよい<a class="r" href="#r4">[4]</a>。数値は出典の記載による<a class="r" href="#r7">[7]</a><a class="r" href="#r15">[15]</a>。</figcaption>
+        <figcaption>図 2　公式のシミュの構成。全部が RTX 6000 Ada の PC 1 台で動く。点線の AutoData は通らなくてもよい<a class="r" href="#r4">[4]</a>。数値は出典の記載による<a class="r" href="#r7">[7]</a><a class="r" href="#r15">[15]</a>。</figcaption>
       </figure>
-      <h3>プロセスの一覧</h3>
       <div class="tw"><table class="stack">
         <thead><tr><th>プロセス</th><th>役割</th><th>起動するもの</th></tr></thead>
         <tbody>
@@ -291,244 +293,194 @@ footer p{margin:0}
           <tr><td>変換</td><td data-l="役割">HDF5 を LeRobot の形式にし、G1 の学習の項目がそろっているかを確かめる</td><td data-l="起動"><code>scripts/convert_hdf5_to_lerobot.py</code><a class="r" href="#r5">[5]</a><a class="r" href="#r4">[4]</a></td></tr>
           <tr><td>学習</td><td data-l="役割">GR00T N1.7 を追加学習する。Isaac-GR00T は指定のコミットで使う</td><td data-l="起動">Isaac-GR00T の学習のスクリプト<a class="r" href="#r7">[7]</a></td></tr>
           <tr><td>方策のサーバ</td><td data-l="役割">チェックポイントを読み込み、ZMQ で観測を受けて行動を返す</td><td data-l="起動"><code>./tools/launch_gr00t_server.sh</code><a class="r" href="#r8">[8]</a></td></tr>
-          <tr><td>評価</td><td data-l="役割">Arena で方策を動かし、エピソードごとの結果と成功率を出す</td><td data-l="起動"><code>./tools/launch_gr00t_eval.sh</code><a class="r" href="#r8">[8]</a></td></tr>
+          <tr><td>評価</td><td data-l="役割">Arena で方策を動かし、エピソードごとの結果と成功率を出す。1 エピソードの上限は 300 ステップ</td><td data-l="起動"><code>./tools/launch_gr00t_eval.sh</code><a class="r" href="#r8">[8]</a></td></tr>
         </tbody>
       </table></div>
-      <h3>シミュの中の決まりごと</h3>
-      <div class="tw"><table class="stack">
-        <thead><tr><th>項目</th><th>値</th></tr></thead>
-        <tbody>
-          <tr><td>周期</td><td data-l="値">物理（PhysX）が 200 Hz、4 回に 1 回制御して 50 Hz<a class="r" href="#r15">[15]</a></td></tr>
-          <tr><td>カメラ</td><td data-l="値">頭のカメラ <code>robot_head_cam_rgb</code>。学習に必須なので、記録で <code>--enable_cameras</code> をつける<a class="r" href="#r5">[5]</a></td></tr>
-          <tr><td>入力の機器</td><td data-l="値">XR の手の追跡、手持ちのコントローラ、Manus や Vive。キーボードと SpaceMouse はこの作業の記録には使えない<a class="r" href="#r2">[2]</a></td></tr>
-          <tr><td>成功の条件</td><td data-l="値">リンゴが皿の上で皿に触れ、両手が離れ、止まって机に支えられていること<a class="r" href="#r5">[5]</a></td></tr>
-          <tr><td>評価</td><td data-l="値">1 エピソードの上限は 300 ステップ。<code>success_rate</code> と <code>object_moved_rate</code> を出す<a class="r" href="#r8">[8]</a></td></tr>
-        </tbody>
-      </table></div>
+      <p>入力の機器は、XR の手の追跡、手持ちのコントローラ、Manus や Vive で、キーボードと SpaceMouse はこの作業の記録には使えない<a class="r" href="#r2">[2]</a>。学習には頭のカメラ <code>robot_head_cam_rgb</code> の画像が要るので、記録で <code>--enable_cameras</code> をつける<a class="r" href="#r5">[5]</a>。</p>
     </section>
 
     <section id="s3">
-      <h2><span class="fl">3</span>実機の構成（公式：Thor）</h2>
+      <h2><span class="fl">3</span>Dex1 の道の構成（手元の G1）</h2>
       <figure class="fig">
         <div class="cv">
-          <svg viewBox="0 0 360 480" role="img" aria-labelledby="f3t">
-            <title id="f3t">公式の実機の構成。PICO 4 Ultra は Wi-Fi で Thor のテレオペにつながる。Thor の上の Isaac ROS のコンテナで、人の操作（テレオペ）か GR00T の出力が、安全の制御器を通って ros2_control から G1 に届く。下半身は AGILE が 200 Hz で動かす。記録は MCAP になり、x86 の PC で変換、学習、書き出しをして、LEAPP の束を Thor に戻す。</title>
+          <svg viewBox="0 0 360 500" role="img" aria-labelledby="f3t">
+            <title id="f3t">Dex1 の道の構成。PICO 4 Ultra は Wi-Fi でホストの PC の xr_teleoperate につながる。xr_teleoperate は G1 の腕と Dex1-1 に指令を送り、記録したエピソードを変換、学習へ渡す。学習した方策は、実行のスクリプトが G1 に指令を送って動かす。G1 の開発用の計算機で動く teleimager が、頭の RGB カメラの画像を xr_teleoperate と実行のスクリプトに送る。シミュでは unitree_sim_isaaclab が G1 の代わりになる。</title>
             <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#56626E"/></marker></defs>
-            <rect x="16" y="6" width="150" height="46" rx="6" fill="#FFF3D6" stroke="#8A5A00"/>
-            <text x="91" y="25" class="h" text-anchor="middle">PICO 4 Ultra</text>
-            <text x="91" y="43" class="s" text-anchor="middle">H.264 で接続</text>
-            <rect x="194" y="6" width="150" height="46" rx="6" fill="#E8EAF6" stroke="#3949AB"/>
-            <text x="269" y="25" class="h" text-anchor="middle">x86 の PC</text>
-            <text x="269" y="43" class="s" text-anchor="middle">変換・学習・書き出し</text>
-            <line x1="91" y1="53" x2="91" y2="107" stroke="#56626E" marker-start="url(#a3)" marker-end="url(#a3)"/>
-            <text x="100" y="72" class="s">Wi-Fi</text>
-            <line x1="269" y1="53" x2="269" y2="79" stroke="#56626E" stroke-dasharray="4 3" marker-start="url(#a3)" marker-end="url(#a3)"/>
-            <text x="278" y="72" class="s">データと方策</text>
-            <rect x="6" y="80" width="348" height="298" rx="8" fill="none" stroke="#8A5A00" stroke-dasharray="6 4"/>
-            <text x="16" y="98" class="s tu">Jetson AGX Thor（Isaac ROS のコンテナ）</text>
-            <rect x="16" y="108" width="150" height="62" rx="6" fill="#FFF3D6" stroke="#8A5A00"/>
-            <text x="91" y="128" class="h" text-anchor="middle">テレオペ</text>
-            <text x="91" y="146" class="s" text-anchor="middle">CloudXR ＋ IK</text>
-            <text x="91" y="162" class="s" text-anchor="middle">人が上半身を操作</text>
-            <rect x="194" y="108" width="150" height="62" rx="6" fill="#E8EAF6" stroke="#3949AB"/>
-            <text x="269" y="128" class="h" text-anchor="middle">GR00T（自律）</text>
-            <text x="269" y="146" class="s" text-anchor="middle">LEAPP ＋ Triton</text>
-            <text x="269" y="162" class="s" text-anchor="middle">上半身、5 Hz で出力</text>
-            <line x1="91" y1="170" x2="91" y2="187" stroke="#56626E" marker-end="url(#a3)"/>
-            <line x1="269" y1="170" x2="269" y2="187" stroke="#56626E" marker-end="url(#a3)"/>
-            <rect x="16" y="188" width="328" height="46" rx="6" fill="#FCE8E6" stroke="#B3261E"/>
-            <text x="30" y="207" class="h">安全の制御器（blend_ratio）</text>
-            <text x="30" y="225" class="s">0.0 で止め、1.0 で通す。上半身と下半身は別々</text>
-            <line x1="91" y1="251" x2="91" y2="235" stroke="#56626E" marker-end="url(#a3)"/>
-            <line x1="269" y1="234" x2="269" y2="251" stroke="#56626E" marker-end="url(#a3)"/>
-            <rect x="16" y="252" width="150" height="52" rx="6" fill="#E0F2F1" stroke="#00796B"/>
-            <text x="91" y="273" class="h" text-anchor="middle">AGILE</text>
-            <text x="91" y="292" class="s" text-anchor="middle">下半身、200 Hz</text>
-            <rect x="194" y="252" width="150" height="52" rx="6" fill="#ECEFF1" stroke="#455A64"/>
-            <text x="269" y="273" class="h" text-anchor="middle">ros2_control</text>
-            <text x="269" y="292" class="s" text-anchor="middle">関節の指令</text>
-            <rect x="16" y="318" width="150" height="48" rx="6" fill="#ECEFF1" stroke="#455A64"/>
-            <text x="91" y="338" class="h" text-anchor="middle">記録 → MCAP</text>
-            <text x="91" y="356" class="s" text-anchor="middle">既定 30 Hz</text>
-            <line x1="269" y1="305" x2="269" y2="409" stroke="#56626E" marker-start="url(#a3)" marker-end="url(#a3)"/>
-            <rect x="16" y="410" width="328" height="62" rx="6" fill="#FFFFFF" stroke="#18222D"/>
-            <text x="30" y="430" class="h">Unitree G1（Dex3-1 の手）</text>
-            <text x="30" y="448" class="s">Ethernet で Thor に直結（DDS）</text>
-            <text x="30" y="464" class="s">頭の RealSense は USB3 で Thor へ</text>
+            <rect x="105" y="6" width="150" height="48" rx="6" fill="#FFF3D6" stroke="#8A5A00"/>
+            <text x="180" y="26" class="h" text-anchor="middle">PICO 4 Ultra</text>
+            <text x="180" y="44" class="s" text-anchor="middle">コントローラで操作</text>
+            <line x1="180" y1="55" x2="180" y2="103" stroke="#56626E" marker-start="url(#a3)" marker-end="url(#a3)"/>
+            <text x="190" y="72" class="s">Wi-Fi、同じ LAN</text>
+            <rect x="6" y="80" width="348" height="232" rx="8" fill="none" stroke="#C9D1D9" stroke-dasharray="6 4"/>
+            <text x="16" y="96" class="s">ホストの PC（RTX 6000 Ada）</text>
+            <rect x="16" y="104" width="328" height="62" rx="6" fill="#FFF3D6" stroke="#8A5A00"/>
+            <text x="30" y="124" class="h">xr_teleoperate（--ee=dex1）</text>
+            <text x="30" y="143" class="s">手先の姿勢 → IK → 腕の関節、Dex1 の開閉</text>
+            <text x="30" y="159" class="s">--record でエピソードを保存（既定 30 Hz）</text>
+            <line x1="91" y1="166" x2="91" y2="185" stroke="#56626E" marker-end="url(#a3)"/>
+            <text x="100" y="180" class="s">JSON のエピソード</text>
+            <rect x="16" y="186" width="150" height="52" rx="6" fill="#ECEFF1" stroke="#455A64"/>
+            <text x="91" y="206" class="h" text-anchor="middle">変換</text>
+            <text x="91" y="226" class="m" text-anchor="middle">Unitree_G1_Dex1</text>
+            <line x1="166" y1="212" x2="193" y2="212" stroke="#56626E" marker-end="url(#a3)"/>
+            <rect x="194" y="186" width="150" height="52" rx="6" fill="#E8EAF6" stroke="#3949AB"/>
+            <text x="269" y="206" class="h" text-anchor="middle">学習</text>
+            <text x="269" y="226" class="s" text-anchor="middle">ACT → GR00T N1.7</text>
+            <line x1="269" y1="238" x2="269" y2="253" stroke="#56626E" marker-end="url(#a3)"/>
+            <rect x="16" y="254" width="328" height="46" rx="6" fill="#E0F2F1" stroke="#00796B"/>
+            <text x="30" y="273" class="h">実行：eval_g1.py（unitree_IL_lerobot）</text>
+            <text x="30" y="291" class="s">方策の行動を DDS で G1 へ送る</text>
+            <path d="M344,135 L349,135 L349,399 L341,399" fill="none" stroke="#56626E" marker-end="url(#a3)"/>
+            <line x1="344" y1="277" x2="349" y2="277" stroke="#56626E"/>
+            <path d="M20,399 L11,399 L11,135 L15,135" fill="none" stroke="#56626E" marker-end="url(#a3)"/>
+            <line x1="11" y1="277" x2="15" y2="277" stroke="#56626E" marker-end="url(#a3)"/>
+            <text x="20" y="330" class="s">画像</text>
+            <text x="252" y="330" class="s">関節の指令</text>
+            <rect x="6" y="340" width="348" height="104" rx="8" fill="none" stroke="#18222D" stroke-dasharray="6 4"/>
+            <text x="20" y="358" class="s">Unitree G1（Dex1-1）</text>
+            <rect x="20" y="366" width="146" height="66" rx="6" fill="#FFFFFF" stroke="#18222D"/>
+            <text x="93" y="386" class="h" text-anchor="middle">開発用の計算機</text>
+            <text x="93" y="404" class="m" text-anchor="middle">teleimager-server</text>
+            <text x="93" y="421" class="s" text-anchor="middle">頭の RGB カメラ</text>
+            <rect x="194" y="366" width="146" height="66" rx="6" fill="#FFFFFF" stroke="#18222D"/>
+            <text x="267" y="386" class="h" text-anchor="middle">腕と Dex1-1</text>
+            <text x="267" y="404" class="s" text-anchor="middle">脚は motion モードなら</text>
+            <text x="267" y="421" class="s" text-anchor="middle">G1 の運動の制御</text>
+            <text x="16" y="470" class="s">シミュでは G1 の代わりに unitree_sim_isaaclab が、</text>
+            <text x="16" y="488" class="s">同じ DDS の話題と画像のサーバの形で応える</text>
           </svg>
         </div>
-        <figcaption>図 3　公式の実機の構成。テレオペか GR00T の一方が上半身を、AGILE が下半身を受け持ち、どちらも安全の制御器を通る<a class="r" href="#r9">[9]</a><a class="r" href="#r10">[10]</a><a class="r" href="#r23">[23]</a>。記録の周期は<a class="r" href="#r12">[12]</a>、カメラの接続は<a class="r" href="#r16">[16]</a>による。</figcaption>
+        <figcaption>図 3　Dex1 の道の構成。テレオペのときは xr_teleoperate が、自律のときは実行のスクリプトが G1 に指令を送る<a class="r" href="#r27">[27]</a><a class="r" href="#r31">[31]</a>。Dex1-1 を動かす dex1_1_service は、図では省いた（置き場所は 3 章の表）。シミュについては<a class="r" href="#r28">[28]</a>による。</figcaption>
       </figure>
       <div class="tw"><table class="stack">
-        <thead><tr><th>部品</th><th>中身</th></tr></thead>
+        <thead><tr><th>プロセス</th><th>動く場所</th><th>役割、起動するもの</th></tr></thead>
         <tbody>
-          <tr><td>Isaac ROS の環境</td><td data-l="中身"><code>isaac-ros</code> のコマンドで入るコンテナ。<code>gr00t_workflow</code> という層に、この手順の部品が入っている<a class="r" href="#r39">[39]</a></td></tr>
-          <tr><td>テレオペ</td><td data-l="中身"><code>isaac_ros_unitree_g1_teleop_bringup</code>。コントローラの姿勢で手先の姿勢を決め、左のスティックで旋回、右のスティックで歩く<a class="r" href="#r10">[10]</a></td></tr>
-          <tr><td>安全の制御器</td><td data-l="中身"><code>blend_ratio</code> が 0.0 の間は、既定の指令だけを送る。起動が正常で、床に立っていることを確かめてから 1.0 にする<a class="r" href="#r10">[10]</a></td></tr>
-          <tr><td>AGILE</td><td data-l="中身">下半身の制御器。200 Hz で動く。GR00T と GPU を取り合わないよう、CUDA MPS で GPU の 20% を割り当てる<a class="r" href="#r23">[23]</a></td></tr>
-          <tr><td>記録</td><td data-l="中身"><code>isaac_ros_unitree_g1_recorder</code>。スペースで開始と保存、c で捨てる。頭のカメラは <code>/realsense_d435_rgb/color/image_raw</code><a class="r" href="#r11">[11]</a></td></tr>
-          <tr><td>GR00T の実行</td><td data-l="中身"><code>isaac_ros_unitree_g1_gr00t</code>。LEAPP の束（YAML と ONNX）を Triton で動かす。出力の周期の設定（<code>publish_rate</code>）は既定で 5 Hz<a class="r" href="#r23">[23]</a></td></tr>
-          <tr><td>x86 の PC の仕事</td><td data-l="中身">学習（GPU のメモリ 40GB 以上）<a class="r" href="#r12">[12]</a>と、LEAPP への書き出し（Thor では動かない）<a class="r" href="#r13">[13]</a></td></tr>
+          <tr><td>teleimager のサーバ</td><td data-l="場所">G1 の開発用の計算機</td><td data-l="役割">頭のカメラの画像を送る。<code>teleimager-server</code> で起動し、カメラに合わせて設定する。teleimager は G1 側とホスト側の両方で v2.0.8 にそろえる<a class="r" href="#r27">[27]</a></td></tr>
+          <tr><td>dex1_1_service</td><td data-l="場所">別のリポジトリの手順に従う</td><td data-l="役割">外付けの Dex1-1 を動かすサービス。xr_teleoperate の README は、設定を dex1_1_service のリポジトリに任せていて、どこで動かすかは書いていない。内部配線の Dex1（<code>dex1_internal</code>）なら要らない<a class="r" href="#r27">[27]</a></td></tr>
+          <tr><td>xr_teleoperate</td><td data-l="場所">ホストの PC（conda、Python 3.10）</td><td data-l="役割">XR の姿勢から腕と手を動かし、記録する。<code>python teleop_hand_and_arm.py</code> に <code>--ee=dex1</code>、<code>--input-mode=controller</code>、<code>--record</code> などを渡す<a class="r" href="#r27">[27]</a></td></tr>
+          <tr><td>並べ替えと変換</td><td data-l="場所">ホストの PC</td><td data-l="役割">エピソードのフォルダを並べ替え、LeRobot の形式にする。実機は <code>Unitree_G1_Dex1</code>、シミュは <code>Unitree_G1_Dex1_Sim</code><a class="r" href="#r31">[31]</a></td></tr>
+          <tr><td>学習</td><td data-l="場所">ホストの PC（RTX 6000 Ada）</td><td data-l="役割">unitree_IL_lerobot は ACT、Diffusion、Pi0、Pi05、GR00T を学習できる<a class="r" href="#r31">[31]</a>。GR00T N1.7 は Isaac-GR00T<a class="r" href="#r17">[17]</a>か LeRobot 0.6.0 以降<a class="r" href="#r33">[33]</a>でも学習できる</td></tr>
+          <tr><td>実行</td><td data-l="場所">ホストの PC</td><td data-l="役割"><code>eval_g1.py</code> で方策を動かす。腕、手、周期を指定し、実機に指令を送るかを切り替えられる<a class="r" href="#r31">[31]</a>。G1 との通信は unitree_sdk2_python の DDS<a class="r" href="#r31">[31]</a></td></tr>
+          <tr><td>シミュ（G1 の代わり）</td><td data-l="場所">ホストの PC</td><td data-l="役割">unitree_sim_isaaclab。<code>sim_main.py</code> に Dex1 のタスクと <code>--enable_dex1_dds</code> を渡す。実機と同じ話題をドメイン 1 で流す<a class="r" href="#r28">[28]</a></td></tr>
         </tbody>
       </table></div>
-      <p>実行のときは、下半身の制御を先に入れ、上半身を後から入れる。自作の方策を初めて試すときは、上半身の <code>blend_ratio</code> をいきなり 1.0 にせず、少しずつ上げる<a class="r" href="#r14">[14]</a>。</p>
+      <h3>脚の扱い</h3>
+      <p>xr_teleoperate の motion モードは、G1 の運動の制御と一緒に動き、テレオペ中もスティックで歩ける<a class="r" href="#r27">[27]</a>。腕を動かすと足が踏み直すのは、この運動の制御が重心のずれを直すためと考えられる。motion をつけない debug モードでは脚を使わないので、腰を固定する台が要る。どちらにするにしても、記録と実行で同じにする。内部配線の Dex1（<code>dex1_internal</code>）は、<code>--motion</code> との併用にまだ対応していない<a class="r" href="#r27">[27]</a>。</p>
+      <h3>GR00T をこの構成に載せるとき</h3>
+      <ul>
+        <li><strong>学習。</strong>LeRobot の形式のデータを、Isaac-GR00T では <code>new_embodiment</code> のタグと自分の状態と行動の設定で学習する<a class="r" href="#r17">[17]</a>。Isaac-GR00T が読むのは LeRobot v2 の形式で、v3 のデータは付属のスクリプトで変換する<a class="r" href="#r17">[17]</a>。unitree_IL_lerobot の新しい版は LeRobot のデータセット v3.0 に移っている<a class="r" href="#r31">[31]</a>ので、ここでつまずきやすい。</li>
+        <li><strong>実行。</strong>unitree_IL_lerobot の GR00T がどの版かは書かれていない<a class="r" href="#r31">[31]</a>。N1.7 の方策を <code>eval_g1.py</code> で読めなければ、Isaac-GR00T の方策のサーバ（ZMQ）<a class="r" href="#r17">[17]</a>に観測を送り、返った行動を <code>eval_g1.py</code> と同じ方法で G1 に送る小さな橋を書く。</li>
+      </ul>
     </section>
 
     <section id="s4">
-      <h2><span class="fl">4</span>Thor がないときの候補</h2>
+      <h2><span class="fl">4</span>公式の実機の構成（参考）</h2>
+      <p>公式の実機の手順は、Dex3-1 の手と頭の Intel RealSense をつけた G1 を、Jetson AGX Thor につないだ構成である<a class="r" href="#r9">[9]</a>。手元の G1 には合わないが、上半身と下半身を分ける考え方は参考になるので、要点だけ残す。</p>
       <div class="tw"><table class="stack">
-        <thead><tr><th>経路</th><th>構成</th><th>足すもの</th><th>公式の検証</th></tr></thead>
+        <thead><tr><th>部品</th><th>中身</th></tr></thead>
         <tbody>
-          <tr><td>A　Thor を足す</td><td data-l="構成">3 章のとおり</td><td data-l="足すもの">Jetson AGX Thor、頭の RealSense と USB3 の延長<a class="r" href="#r16">[16]</a>、Dex3-1 の手<a class="r" href="#r9">[9]</a></td><td data-l="検証">あり</td></tr>
-          <tr><td>B　SONIC の経路</td><td data-l="構成">GR00T を GPU の PC で、全身の制御器 SONIC を x86 の PC か Jetson で動かす（図 4）<a class="r" href="#r26">[26]</a><a class="r" href="#r29">[29]</a></td><td data-l="足すもの">足首のモーショントラッカー 2 個<a class="r" href="#r27">[27]</a>、OAK のカメラ<a class="r" href="#r28">[28]</a></td><td data-l="検証">あり。ただし学習は GPU 4 枚以上を推奨<a class="r" href="#r26">[26]</a></td></tr>
-          <tr><td>C　x86 で Isaac ROS</td><td data-l="構成">3 章の Thor の役割を、RTX 6000 の PC に置く</td><td data-l="足すもの">なし（カメラと手は A と同じ）</td><td data-l="検証">テレオペのパッケージは x86_64 で実機まで検証済み<a class="r" href="#r22">[22]</a>。記録と実行の文書は Thor の手順だけ<a class="r" href="#r11">[11]</a><a class="r" href="#r23">[23]</a></td></tr>
+          <tr><td>計算機と接続</td><td data-l="中身">Thor を G1 に Ethernet で直結し<a class="r" href="#r10">[10]</a>、頭の RealSense を USB3 の延長ケーブルで Thor につなぐ<a class="r" href="#r16">[16]</a></td></tr>
+          <tr><td>上半身と下半身</td><td data-l="中身">人か GR00T が上半身を、AGILE が下半身を受け持つ<a class="r" href="#r9">[9]</a>。AGILE は 200 Hz で動き、GR00T と GPU を取り合わないよう CUDA MPS で分ける<a class="r" href="#r22">[22]</a></td></tr>
+          <tr><td>安全の制御器</td><td data-l="中身"><code>blend_ratio</code> が 0.0 の間は既定の指令だけを送る。起動が正常で、床に立っていることを確かめてから 1.0 にする<a class="r" href="#r10">[10]</a>。実行では下半身を先に、上半身を後から入れる<a class="r" href="#r14">[14]</a></td></tr>
+          <tr><td>記録と実行</td><td data-l="中身">記録は MCAP（既定 30 Hz）<a class="r" href="#r11">[11]</a><a class="r" href="#r12">[12]</a>。学習した方策は x86 の PC で LEAPP の束に書き出し<a class="r" href="#r13">[13]</a>、Thor の上で Triton で動かす<a class="r" href="#r22">[22]</a></td></tr>
         </tbody>
       </table></div>
-
-      <h3>B　SONIC の経路</h3>
-      <p>SONIC は、人のモーションキャプチャを大量に真似させて作った全身の制御器である<a class="r" href="#r31">[31]</a>。この経路では、GR00T は関節の角度を直接出さず、SONIC が解釈する 64 次元の「動きのトークン」と、両手の 7 関節ずつを出す。GR00T は約 2.5 Hz で、SONIC はそれを 50 Hz の全身の指令に直す<a class="r" href="#r26">[26]</a>。Isaac-GR00T の README は、G1 で「集める → 学習 → 実行」を通せるのはこの経路のタグ（<code>UNITREE_G1_SONIC</code>）だけだとしている<a class="r" href="#r17">[17]</a>。ここで言う G1 のタグは、E2E の手順の <code>new_embodiment</code> とは別の系統である。</p>
-      <figure class="fig">
-        <div class="cv">
-          <svg viewBox="0 0 360 408" role="img" aria-labelledby="f4t">
-            <title id="f4t">SONIC の経路。PICO と足首のトラッカーの全身の姿勢を、x86 の PC の PICO の配信が受けて SONIC に渡す。自律のときは GR00T のサーバが動きのトークンを SONIC に渡す。SONIC は G1 の全身の関節を動かす。G1 の開発用の計算機はカメラのサーバで、画像を GR00T のサーバとデータの書き出しに送る。</title>
-            <defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#56626E"/></marker></defs>
-            <rect x="16" y="6" width="328" height="46" rx="6" fill="#FFF3D6" stroke="#8A5A00"/>
-            <text x="30" y="25" class="h">PICO ＋ 足首のトラッカー 2 個</text>
-            <text x="30" y="43" class="s">XRoboToolkit のアプリ（全身の追跡）</text>
-            <line x1="91" y1="53" x2="91" y2="99" stroke="#56626E" marker-end="url(#a4)"/>
-            <text x="100" y="70" class="s">Wi-Fi</text>
-            <rect x="6" y="74" width="348" height="172" rx="8" fill="none" stroke="#C9D1D9" stroke-dasharray="6 4"/>
-            <text x="200" y="90" class="s">x86 の PC（RTX 6000）</text>
-            <rect x="16" y="100" width="150" height="52" rx="6" fill="#FFF3D6" stroke="#8A5A00"/>
-            <text x="91" y="121" class="h" text-anchor="middle">PICO の配信</text>
-            <text x="91" y="140" class="s" text-anchor="middle">全身の姿勢、ZMQ</text>
-            <line x1="166" y1="126" x2="193" y2="126" stroke="#56626E" marker-end="url(#a4)"/>
-            <rect x="194" y="100" width="150" height="52" rx="6" fill="#E0F2F1" stroke="#00796B"/>
-            <text x="269" y="121" class="h" text-anchor="middle">SONIC（C++）</text>
-            <text x="269" y="140" class="s" text-anchor="middle">TensorRT、50 Hz</text>
-            <rect x="194" y="172" width="150" height="62" rx="6" fill="#E8EAF6" stroke="#3949AB"/>
-            <text x="269" y="192" class="h" text-anchor="middle">GR00T のサーバ</text>
-            <text x="269" y="210" class="s" text-anchor="middle">約 2.5 Hz</text>
-            <text x="269" y="226" class="s" text-anchor="middle">ポート 5550</text>
-            <line x1="269" y1="172" x2="269" y2="153" stroke="#56626E" marker-end="url(#a4)"/>
-            <rect x="16" y="172" width="150" height="62" rx="6" fill="#ECEFF1" stroke="#455A64"/>
-            <text x="91" y="192" class="h" text-anchor="middle">データの書き出し</text>
-            <text x="91" y="210" class="s" text-anchor="middle">LeRobot v2.1</text>
-            <text x="91" y="226" class="s" text-anchor="middle">既定 50 Hz</text>
-            <path d="M344,126 L349,126 L349,349 L345,349" fill="none" stroke="#56626E" marker-end="url(#a4)"/>
-            <rect x="6" y="288" width="348" height="112" rx="8" fill="none" stroke="#18222D" stroke-dasharray="6 4"/>
-            <text x="16" y="306" class="s">Unitree G1</text>
-            <rect x="16" y="318" width="150" height="62" rx="6" fill="#FFFFFF" stroke="#18222D"/>
-            <text x="91" y="338" class="h" text-anchor="middle">開発用の計算機</text>
-            <text x="91" y="356" class="s" text-anchor="middle">カメラのサーバ</text>
-            <text x="91" y="372" class="s" text-anchor="middle">OAK、ZMQ</text>
-            <rect x="194" y="318" width="150" height="62" rx="6" fill="#FFFFFF" stroke="#18222D"/>
-            <text x="269" y="338" class="h" text-anchor="middle">全身の関節</text>
-            <text x="269" y="356" class="s" text-anchor="middle">SONIC の指令で</text>
-            <text x="269" y="372" class="s" text-anchor="middle">動く</text>
-            <line x1="91" y1="317" x2="91" y2="235" stroke="#56626E" marker-end="url(#a4)"/>
-            <line x1="150" y1="318" x2="210" y2="235" stroke="#56626E" marker-end="url(#a4)"/>
-            <text x="100" y="270" class="s">画像</text>
-          </svg>
-        </div>
-        <figcaption>図 4　SONIC の経路。テレオペのときは PICO の配信が、自律のときは GR00T のサーバが SONIC に目標を渡す。G1 の上で動くのはカメラのサーバだけで、SONIC、PICO の配信、書き出しは x86 の PC で動く<a class="r" href="#r28">[28]</a>。自律のときは、推論の起動スクリプト（<code>launch_inference.py</code>）がカメラの画像を GR00T のサーバに送り、返ってきた目標を SONIC に渡す<a class="r" href="#r26">[26]</a>。図ではこのスクリプトを省いた。周期とポートは<a class="r" href="#r26">[26]</a><a class="r" href="#r28">[28]</a>による。</figcaption>
-      </figure>
-      <ul>
-        <li><strong>SONIC を動かす計算機</strong>：x86_64 の PC（TensorRT 10.13）、Jetson AGX Orin（JetPack 6、TensorRT 10.7）、Jetson AGX Thor（JetPack 7.1、TensorRT 10.13）。違う版の TensorRT では推論の結果がおかしくなると警告している<a class="r" href="#r29">[29]</a>。</li>
-        <li><strong>カメラ</strong>：対応しているのは Luxonis の OAK。RealSense の部品もあるが、最近は試していないとある<a class="r" href="#r28">[28]</a>。</li>
-        <li><strong>ヘッドセット</strong>：設定のページは PICO 4 と PICO 4 Pro を挙げている<a class="r" href="#r27">[27]</a>。使う XRoboToolkit は PICO 4 Ultra に対応している<a class="r" href="#r33">[33]</a>。PICO 4 Ultra でこの経路が動くかは、確かめる必要がある。</li>
-      </ul>
-
-      <h3>C　x86 で Isaac ROS</h3>
-      <ul>
-        <li>Isaac ROS の対応環境には、Jetson のほかに、Ampere 以降の NVIDIA の GPU を積んだ x86_64（Ubuntu 24.04）がある<a class="r" href="#r24">[24]</a>。RTX 6000 Ada はこの条件に入る。</li>
-        <li>テレオペのパッケージは、Thor と x86_64 の両方で、シミュと実機まで検証済みと書かれている<a class="r" href="#r22">[22]</a>。</li>
-        <li>GR00T の実行のパッケージの文書は、実機の手順を Thor で書いている。x86_64 での検証の記載はない<a class="r" href="#r23">[23]</a>。Thor では GR00T と AGILE が同じ GPU を分け合う前提で CUDA MPS を使うので<a class="r" href="#r23">[23]</a>、x86 では GPU の分け方を自分で確かめることになる。</li>
-      </ul>
-      <p>このほか、Isaac OS にも G1 で GR00T N1.7 と全身の制御器を動かす手順があるが、Thor（JetPack 7.2.1）が前提である<a class="r" href="#r34">[34]</a>。</p>
     </section>
 
     <section id="s5">
-      <h2><span class="fl">5</span>手元の機材への割り当て（案）</h2>
-      <p>ここからはこの資料の案である。いまの G1 は外のネットワークにつながっておらず、ローカルの PC からリモートの PC を経て G1 に入る構成である。RTX 6000 の PC がそのリモートの PC と同じかどうかで、配置の手間が変わる。</p>
+      <h2><span class="fl">5</span>経路の比較</h2>
       <div class="tw"><table class="stack">
-        <thead><tr><th>機械</th><th>シミュの段階</th><th>実機の段階</th></tr></thead>
+        <thead><tr><th>経路</th><th>構成</th><th>Dex1-1 との相性</th></tr></thead>
         <tbody>
-          <tr><td>RTX 6000 の PC（x86、Ubuntu 24.04）</td><td data-l="シミュ">Isaac Sim、記録、AutoData、変換、学習、評価</td><td data-l="実機">変換、学習、LEAPP の書き出し。経路 C ならテレオペも。経路 B なら GR00T のサーバ、SONIC、PICO の配信</td></tr>
-          <tr><td>リモートの PC（外のネットと G1 の両方につながる）</td><td data-l="シミュ">—</td><td data-l="実機">G1 への入口。RTX 6000 の PC と同じなら、上の役割をそのまま持つ</td></tr>
-          <tr><td>ローカルの PC</td><td data-l="シミュ">リモートで操作する</td><td data-l="実機">同じ</td></tr>
-          <tr><td>PICO 4 Ultra</td><td data-l="シミュ">テレオペ（ブラウザのクライアント）</td><td data-l="実機">同じ。映像のコーデックは H.264<a class="r" href="#r10">[10]</a></td></tr>
-          <tr><td>G1 の開発用の計算機（192.168.123.164）</td><td data-l="シミュ">—</td><td data-l="実機">経路 B ではカメラのサーバ<a class="r" href="#r28">[28]</a></td></tr>
-          <tr><td>Jetson AGX Thor（足す場合）</td><td data-l="シミュ">—</td><td data-l="実機">経路 A のテレオペ、記録、実行</td></tr>
+          <tr><td>D　Unitree の道具（推奨）</td><td data-l="構成">3 章のとおり</td><td data-l="相性">xr_teleoperate、unitree_IL_lerobot、unitree_sim_isaaclab がどれも Dex1 に対応している<a class="r" href="#r27">[27]</a><a class="r" href="#r31">[31]</a><a class="r" href="#r28">[28]</a></td></tr>
+          <tr><td>A　公式の手順（Thor）</td><td data-l="構成">4 章のとおり</td><td data-l="相性">合わない。Dex3-1 の手が前提<a class="r" href="#r9">[9]</a></td></tr>
+          <tr><td>B　SONIC の経路</td><td data-l="構成">GR00T を GPU の PC で、全身の制御器 SONIC を x86 の PC か Jetson で動かす<a class="r" href="#r24">[24]</a><a class="r" href="#r25">[25]</a></td><td data-l="相性">合わない。GR00T が SONIC 用の 64 次元のトークンと、両手 7 関節ずつを出す<a class="r" href="#r24">[24]</a></td></tr>
+          <tr><td>C　x86 で Isaac ROS</td><td data-l="構成">A の Thor の役割を、RTX 6000 の PC に置く。テレオペのパッケージは x86_64 でも実機まで検証済み<a class="r" href="#r21">[21]</a></td><td data-l="相性">合わない。手順が A と同じく Dex3-1 前提</td></tr>
+        </tbody>
+      </table></div>
+      <h3>脚の制御器を替えたくなったら：LeRobot の G1</h3>
+      <p>LeRobot には G1 の連携があり、手は Dex1 が既定である<a class="r" href="#r32">[32]</a>。脚の制御器を、NVIDIA の GR00T-WholeBodyControl のもの、Holosoma、SONIC から選べる<a class="r" href="#r32">[32]</a>。G1 の上で橋渡しとカメラのサーバ（<code>run_g1_server.py</code>）を動かし、カメラは ZMQ で 640×480、30 fps を送る<a class="r" href="#r32">[32]</a>。ただし、G1 の操作の道具はゲームパッドと外骨格で、XR のヘッドセットには対応していない<a class="r" href="#r32">[32]</a>。PICO で録る今の道とは、データの項目もそろわないので、移るなら記録からやり直すことになる。</p>
+    </section>
+
+    <section id="s6">
+      <h2><span class="fl">6</span>手元の機材への割り当て（案）</h2>
+      <p>ここからはこの資料の案である。いまの G1 は外のネットワークにつながっておらず、ローカルの PC からリモートの PC を経て G1 に入る構成である。RTX 6000 Ada の PC がそのリモートの PC と同じかどうかで、配置の手間が変わる。</p>
+      <div class="tw"><table class="stack">
+        <thead><tr><th>機械</th><th>役割</th></tr></thead>
+        <tbody>
+          <tr><td>RTX 6000 Ada の PC（x86、Ubuntu 22.04 を推奨）</td><td data-l="役割">公式のシミュ一式、unitree_sim_isaaclab、xr_teleoperate のホスト、変換、学習、<code>eval_g1.py</code>。Ubuntu 22.04 なら、E2E（22.04 か 24.04）<a class="r" href="#r2">[2]</a>と xr_teleoperate（20.04 と 22.04 で確認）<a class="r" href="#r27">[27]</a>の両方の条件に入る</td></tr>
+          <tr><td>リモートの PC（外のネットと G1 の両方につながる）</td><td data-l="役割">G1 への入口。RTX 6000 Ada の PC と同じなら、上の役割をそのまま持つ</td></tr>
+          <tr><td>ローカルの PC</td><td data-l="役割">リモートで操作する</td></tr>
+          <tr><td>PICO 4 Ultra</td><td data-l="役割">テレオペ（公式のシミュでは Isaac Capture のクライアント、Dex1 の道では xr_teleoperate のページ）</td></tr>
+          <tr><td>G1 の開発用の計算機（Jetson Orin NX、192.168.123.164）</td><td data-l="役割">teleimager のサーバ<a class="r" href="#r27">[27]</a><a class="r" href="#r29">[29]</a></td></tr>
         </tbody>
       </table></div>
       <h3>ネットワークで気をつけること</h3>
       <ul>
-        <li><strong>ヘッドセットと PC は同じ LAN に置く。</strong>CloudXR の PC のファイアウォールで、TCP の 49100 と 48322、UDP の 47998 を開ける<a class="r" href="#r2">[2]</a>。</li>
-        <li><strong>G1 の中のネットワーク。</strong>運動を制御する計算機（192.168.123.161）は開発者に開かれておらず、使えるのは開発用の計算機（192.168.123.164）である<a class="r" href="#r37">[37]</a>。G1 につなぐ PC は、この 192.168.123.0/24 の中に足を持つ。</li>
-        <li><strong>DDS を分ける。</strong>ROS 2 の <code>ROS_DOMAIN_ID</code> を 0 以外にして、Unitree SDK2 の CycloneDDS の通信とぶつからないようにする<a class="r" href="#r25">[25]</a>。</li>
+        <li><strong>ヘッドセットとホストの PC は同じ Wi-Fi に置く。</strong>xr_teleoperate では、ホストの IP を証明書と URL に合わせる（例 <code>192.168.123.2</code>）<a class="r" href="#r27">[27]</a>。ホストの PC は、G1 の 192.168.123.0/24 と、PICO のいる Wi-Fi の両方に届く必要がある。</li>
+        <li><strong>G1 の中のネットワーク。</strong>運動を制御する計算機（192.168.123.161）は開発者に開かれておらず、使えるのは開発用の計算機（192.168.123.164）である<a class="r" href="#r29">[29]</a>。</li>
+        <li><strong>DDS を分ける。</strong>unitree_sim_isaaclab は実機と同じ話題をドメイン 1 で流すので、実機と同じネットワークでは分ける<a class="r" href="#r28">[28]</a>。ROS 2 も使うなら <code>ROS_DOMAIN_ID</code> を 0 以外にして、Unitree SDK2 の CycloneDDS とぶつからないようにする<a class="r" href="#r23">[23]</a>。</li>
+        <li><strong>公式のシミュの XR。</strong>ファイアウォールを使っているなら、TCP の 49100 と 48322、UDP の 47998 を開ける<a class="r" href="#r2">[2]</a>。</li>
         <li><strong>ネットにつながらない機械へは、先に取って運ぶ。</strong>Hugging Face のモデル（承認制<a class="r" href="#r7">[7]</a>）、コンテナ、データセットを、ネットにつながる PC で取得しておく。</li>
       </ul>
     </section>
 
-    <section id="s6">
-      <h2><span class="fl">6</span>データの約束ごと</h2>
+    <section id="s7">
+      <h2><span class="fl">7</span>データの約束ごと</h2>
       <div class="tw"><table class="stack">
         <thead><tr><th>項目</th><th>中身</th></tr></thead>
         <tbody>
-          <tr><td>形式</td><td data-l="中身">LeRobot v2 の形式に、状態と行動の配列の意味を書く <code>meta/modality.json</code> を足したもの。LeRobot v3 のデータは変換のスクリプトで v2 に直す<a class="r" href="#r17">[17]</a>。中身は表のデータ（parquet）、カメラの動画（MP4）、説明のファイル<a class="r" href="#r18">[18]</a></td></tr>
-          <tr><td>G1 の次元（E2E）</td><td data-l="中身">変換で 43 次元の関節の状態と目標を書き、GR00T に渡すのは状態 31 次元、行動 35 次元<a class="r" href="#r3">[3]</a></td></tr>
+          <tr class="grp"><th colspan="2">Dex1 の道</th></tr>
+          <tr><td>記録の形</td><td data-l="中身">エピソードごとのフォルダに、<code>colors/</code>、<code>depths/</code>、<code>audios/</code>、<code>data.json</code> が入る<a class="r" href="#r31">[31]</a></td></tr>
+          <tr><td>周期</td><td data-l="中身">xr_teleoperate の記録と制御は既定 30 Hz<a class="r" href="#r27">[27]</a>。実行の例も 30 Hz<a class="r" href="#r31">[31]</a></td></tr>
+          <tr><td>変換の種類</td><td data-l="中身">実機は <code>Unitree_G1_Dex1</code>、シミュは <code>Unitree_G1_Dex1_Sim</code>（頭のカメラ 1 台）<a class="r" href="#r31">[31]</a></td></tr>
+          <tr><td>データセットの版</td><td data-l="中身">unitree_IL_lerobot の新しい版は LeRobot のデータセット v3.0<a class="r" href="#r31">[31]</a>。Isaac-GR00T は v2 の形を読むので、v3 は変換する<a class="r" href="#r17">[17]</a></td></tr>
+          <tr><td>GR00T のタグと設定</td><td data-l="中身"><code>new_embodiment</code> と、状態と行動の配列の意味を書く <code>meta/modality.json</code><a class="r" href="#r17">[17]</a>。LeRobot で GR00T N1.7 を学習した NVIDIA の例（SO-101）は、グリッパー以外の関節を相対の行動にしている<a class="r" href="#r34">[34]</a></td></tr>
+          <tr class="grp"><th colspan="2">公式の手順（参考）</th></tr>
+          <tr><td>G1 の次元</td><td data-l="中身">変換で 43 次元の関節の状態と目標を書き、GR00T に渡すのは状態 31 次元、行動 35 次元<a class="r" href="#r3">[3]</a></td></tr>
           <tr><td>行動のまとまり</td><td data-l="中身">GR00T N1.7 は 40 ステップ分をまとめて出す<a class="r" href="#r17">[17]</a></td></tr>
-          <tr><td>ロボットのタグ</td><td data-l="中身">E2E の G1 は <code>new_embodiment</code>（組み込みの G1 のタグでは失敗する）<a class="r" href="#r7">[7]</a>。SONIC の経路は <code>UNITREE_G1_SONIC</code><a class="r" href="#r26">[26]</a></td></tr>
-          <tr><td>カメラ</td><td data-l="中身">シミュは <code>robot_head_cam_rgb</code><a class="r" href="#r5">[5]</a>、実機は <code>/realsense_d435_rgb/color/image_raw</code><a class="r" href="#r11">[11]</a>、SONIC の経路は <code>observation.images.ego_view</code>（480×640）<a class="r" href="#r28">[28]</a></td></tr>
-          <tr><td>記録の周期</td><td data-l="中身">実機の記録は既定 30 Hz で、変換したデータの fps と合わせる<a class="r" href="#r12">[12]</a>。SONIC の経路は既定 50 Hz<a class="r" href="#r28">[28]</a></td></tr>
-          <tr><td>言葉の指示</td><td data-l="中身">実機の記録で、作業の説明を渡す（例：<code>task_description:="move the apple to the plate"</code>）<a class="r" href="#r11">[11]</a></td></tr>
-          <tr><td>学習する部分</td><td data-l="中身">E2E のシミュの学習は、言語の部分を固定し、画像、射影、拡散の部分を学習する<a class="r" href="#r7">[7]</a></td></tr>
-        </tbody>
-      </table></div>
-    </section>
-
-    <section id="s7">
-      <h2><span class="fl">7</span>ソフトウェアと版の一覧</h2>
-      <div class="tw"><table class="stack">
-        <thead><tr><th>ソフトウェア</th><th>役割</th><th>版、固定のしかた</th></tr></thead>
-        <tbody>
-          <tr class="grp"><th colspan="3">手順と学習</th></tr>
-          <tr><td>GR00T-E2E-Reference-Workflow</td><td data-l="役割">手順の文書と、記録、変換、評価の道具</td><td data-l="版">main。release ブランチの v0.2 もある<a class="r" href="#r1">[1]</a>。Python 3.12、<code>uv sync --frozen</code><a class="r" href="#r2">[2]</a></td></tr>
-          <tr><td>Isaac-GR00T</td><td data-l="役割">GR00T の学習、推論、方策のサーバ</td><td data-l="版">E2E はコミット <code>4b1dca9d88d2a0b9ea5a65aa61c82ff89f5c4f0e</code> を指定<a class="r" href="#r7">[7]</a></td></tr>
-          <tr><td>GR00T N1.7（<code>nvidia/GR00T-N1.7-3B</code>）</td><td data-l="役割">VLA の本体</td><td data-l="版">3B。Cosmos-Reason2-2B（Qwen3-VL の構造）を土台に、フローマッチングの DiT で行動を出す。重みは NVIDIA Open Model License、コードは Apache 2.0<a class="r" href="#r17">[17]</a></td></tr>
-          <tr class="grp"><th colspan="3">シミュレーションとテレオペ</th></tr>
-          <tr><td>Isaac Sim</td><td data-l="役割">物理と描画</td><td data-l="版">6.0。ドライバ 580.95.05 で検証<a class="r" href="#r2">[2]</a>。RT コアのない A100 や H100 では動かない<a class="r" href="#r2">[2]</a></td></tr>
-          <tr><td>Isaac Lab</td><td data-l="役割">ロボット学習の枠組み</td><td data-l="版">3.0。Isaac Capture を含む<a class="r" href="#r19">[19]</a><a class="r" href="#r20">[20]</a></td></tr>
-          <tr><td>Isaac Lab-Arena</td><td data-l="役割">シーン、ロボット、タスクを組み合わせた環境と、並列の評価</td><td data-l="版">アルファ版で API が変わる。0.4.0 は Isaac Lab 3.0.0 と Isaac Sim 6.2.0 の組み合わせ<a class="r" href="#r21">[21]</a>。E2E では、指定された版に合わせる</td></tr>
-          <tr><td>Isaac Capture（旧 Isaac Teleop）</td><td data-l="役割">XR のテレオペ、リターゲット、記録</td><td data-l="版">Isaac Lab は 1.4 を固定。パッケージ名は <code>isaacteleop</code> のまま<a class="r" href="#r20">[20]</a></td></tr>
-          <tr><td>CloudXR</td><td data-l="役割">ヘッドセットへの映像の配信</td><td data-l="版">PICO 4 Ultra は OS 15.4.4U 以上<a class="r" href="#r19">[19]</a></td></tr>
-          <tr><td>Pink IK</td><td data-l="役割">手先の目標から関節の目標を作る</td><td data-l="版">E2E の G1 の環境に含まれる<a class="r" href="#r3">[3]</a><a class="r" href="#r18">[18]</a></td></tr>
-          <tr><td>AGILE（WBC-AGILE）</td><td data-l="役割">下半身の制御器と、それを強化学習で作る仕組み</td><td data-l="版">Isaac Lab 3.0.0-beta2、Isaac Sim 6.0、RSL-RL<a class="r" href="#r32">[32]</a></td></tr>
-          <tr class="grp"><th colspan="3">実機</th></tr>
-          <tr><td>gr00t-leapp-export</td><td data-l="役割">チェックポイントを LEAPP の束に書き出す</td><td data-l="版">ブランチ <code>gr00t_workflow_0.1</code>。x86 でのみ動く<a class="r" href="#r13">[13]</a></td></tr>
-          <tr><td>Isaac ROS（isaac_ros_physical_ai など）</td><td data-l="役割">実機のテレオペ、記録、GR00T の実行</td><td data-l="版">E2E の実機の手順は JetPack 7.1 と Isaac ROS 4.5 が前提<a class="r" href="#r9">[9]</a></td></tr>
-          <tr><td>GR00T-WholeBodyControl</td><td data-l="役割">SONIC と、全身のテレオペ、VLA の手順</td><td data-l="版">x86 は TensorRT 10.13<a class="r" href="#r29">[29]</a><a class="r" href="#r30">[30]</a></td></tr>
-          <tr><td>XRoboToolkit</td><td data-l="役割">SONIC の経路で PICO の姿勢を PC に送る</td><td data-l="版">PC のサービス 1.0.0、ヘッドセットのアプリ 1.1.1<a class="r" href="#r27">[27]</a></td></tr>
-          <tr class="grp"><th colspan="3">Unitree の公式（今使っているもの）</th></tr>
-          <tr><td>unitree_sdk2、unitree_ros2</td><td data-l="役割">G1 との低レベルの通信（DDS）</td><td data-l="版">Unitree の GitHub<a class="r" href="#r38">[38]</a></td></tr>
-          <tr><td>xr_teleoperate</td><td data-l="役割">Unitree 公式の XR テレオペ</td><td data-l="版">PICO 4 Ultra Enterprise で動作確認されている<a class="r" href="#r35">[35]</a></td></tr>
-          <tr><td>unitree_sim_isaaclab</td><td data-l="役割">Unitree 公式の Isaac Lab のシミュ。実機と同じ DDS の通信を使う</td><td data-l="版">Isaac Sim 4.5 か 5.x<a class="r" href="#r36">[36]</a>。E2E（Isaac Sim 6.0）とは版が違う</td></tr>
+          <tr><td>カメラ</td><td data-l="中身">シミュは <code>robot_head_cam_rgb</code><a class="r" href="#r5">[5]</a>、実機は <code>/realsense_d435_rgb/color/image_raw</code><a class="r" href="#r11">[11]</a></td></tr>
+          <tr><td>学習する部分</td><td data-l="中身">言語の部分を固定し、画像、射影、拡散の部分を学習する<a class="r" href="#r7">[7]</a></td></tr>
         </tbody>
       </table></div>
     </section>
 
     <section id="s8">
-      <h2><span class="fl">8</span>確認できていること、できていないこと</h2>
+      <h2><span class="fl">8</span>ソフトウェアと版の一覧</h2>
+      <div class="tw"><table class="stack">
+        <thead><tr><th>ソフトウェア</th><th>役割</th><th>版、固定のしかた</th></tr></thead>
+        <tbody>
+          <tr class="grp"><th colspan="3">Dex1 の道（Unitree の公式）</th></tr>
+          <tr><td>xr_teleoperate</td><td data-l="役割">XR のテレオペと記録</td><td data-l="版">Dex1-1 に対応。動作確認は PICO 4 Ultra Enterprise、Ubuntu 20.04 と 22.04。conda の環境（Python 3.10）。teleimager は v2.0.8<a class="r" href="#r27">[27]</a></td></tr>
+          <tr><td>unitree_IL_lerobot</td><td data-l="役割">変換、学習、実機とシミュでの実行</td><td data-l="版">LeRobot をコミット <code>0878c68</code> で同梱。ACT、Diffusion、Pi0、Pi05、GR00T（版の記載なし）<a class="r" href="#r31">[31]</a></td></tr>
+          <tr><td>unitree_sim_isaaclab</td><td data-l="役割">Dex1 の G1 のシミュ</td><td data-l="版">Isaac Sim 6.2.0、Isaac Lab 3.0.0、Python 3.12、CUDA 13.0。Isaac Sim 4.5〜5.1 は別のブランチ<a class="r" href="#r28">[28]</a></td></tr>
+          <tr><td>unitree_sdk2、unitree_sdk2_python</td><td data-l="役割">G1 との低レベルの通信（DDS）</td><td data-l="版">Unitree の GitHub<a class="r" href="#r30">[30]</a>。unitree_IL_lerobot は Python 版を使う<a class="r" href="#r31">[31]</a></td></tr>
+          <tr class="grp"><th colspan="3">学習</th></tr>
+          <tr><td>Isaac-GR00T</td><td data-l="役割">GR00T の学習、推論、方策のサーバ</td><td data-l="版">E2E はコミット <code>4b1dca9d88d2a0b9ea5a65aa61c82ff89f5c4f0e</code> を指定<a class="r" href="#r7">[7]</a></td></tr>
+          <tr><td>GR00T N1.7（<code>nvidia/GR00T-N1.7-3B</code>）</td><td data-l="役割">VLA の本体</td><td data-l="版">3B。Cosmos-Reason2-2B（Qwen3-VL の構造）を土台に、フローマッチングの DiT で行動を出す。重みは NVIDIA Open Model License、コードは Apache 2.0<a class="r" href="#r17">[17]</a></td></tr>
+          <tr><td>LeRobot</td><td data-l="役割">学習と実行の枠組み</td><td data-l="版">0.6.0 で GR00T N1.7 に移った。元の実装と同じ入力に同じ出力を返すことを確かめてある。N1.5 が要るなら 0.5.1 に固定する<a class="r" href="#r33">[33]</a></td></tr>
+          <tr class="grp"><th colspan="3">公式のシミュ</th></tr>
+          <tr><td>GR00T-E2E-Reference-Workflow</td><td data-l="役割">手順の文書と、記録、変換、評価の道具</td><td data-l="版">main。release ブランチの v0.2 もある<a class="r" href="#r1">[1]</a>。Python 3.12、<code>uv sync --frozen</code><a class="r" href="#r2">[2]</a></td></tr>
+          <tr><td>Isaac Sim</td><td data-l="役割">物理と描画</td><td data-l="版">6.0。ドライバ 580.95.05 で検証。RT コアのない A100 や H100 では動かない<a class="r" href="#r2">[2]</a></td></tr>
+          <tr><td>Isaac Lab、Isaac Lab-Arena</td><td data-l="役割">ロボット学習の枠組みと、環境の組み立てと評価</td><td data-l="版">Isaac Lab 3.0<a class="r" href="#r18">[18]</a>。Arena はアルファ版で API が変わる<a class="r" href="#r20">[20]</a>。E2E では、指定された版に合わせる</td></tr>
+          <tr><td>Isaac Capture（旧 Isaac Teleop）、CloudXR</td><td data-l="役割">XR のテレオペと記録、映像の配信</td><td data-l="版">Isaac Lab は 1.4 を固定し、パッケージ名は <code>isaacteleop</code> のまま<a class="r" href="#r19">[19]</a>。PICO 4 Ultra は OS 15.4.4U 以上<a class="r" href="#r18">[18]</a></td></tr>
+          <tr><td>AGILE（WBC-AGILE）</td><td data-l="役割">下半身の制御器と、それを強化学習で作る仕組み</td><td data-l="版">Isaac Lab 3.0.0-beta2、Isaac Sim 6.0、RSL-RL<a class="r" href="#r26">[26]</a></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="s9">
+      <h2><span class="fl">9</span>確認できていること、できていないこと</h2>
       <div class="tw"><table class="stack">
         <thead><tr><th>項目</th><th>状態</th><th>中身</th></tr></thead>
         <tbody>
+          <tr><td>機材</td><td data-l="状態">確認済み</td><td data-l="中身">RTX 6000 Ada（48GB）、Dex1-1、頭の普通の RGB カメラ（2026-12-11 に確認）</td></tr>
           <tr><td>構成と数値の記述</td><td data-l="状態">確認済み</td><td data-l="中身">2026-12-11 に、出典のページを読んで照合した。読んだページの中には、10 月下旬に保存された版を含む</td></tr>
-          <tr><td>図の中の矢印</td><td data-l="状態">一部</td><td data-l="中身">文書の説明から描いた。G1 から返る関節の状態、SONIC の経路の推論の起動スクリプトなど、省いた流れや部品がある</td></tr>
+          <tr><td>図の中の矢印</td><td data-l="状態">一部</td><td data-l="中身">文書の説明から描いた。G1 から返る関節の状態など、省いた流れがある</td></tr>
           <tr><td>手元の機材での動作</td><td data-l="状態">未確認</td><td data-l="中身">何も実行していない</td></tr>
-          <tr><td>経路 C の記録と実行</td><td data-l="状態">未確認</td><td data-l="中身">x86 で動くかは、文書からは分からない</td></tr>
-          <tr><td>経路 B と PICO 4 Ultra</td><td data-l="状態">一部</td><td data-l="中身">XRoboToolkit は対応している<a class="r" href="#r33">[33]</a>が、GR00T-WholeBodyControl の文書には PICO 4 Ultra の名前がない<a class="r" href="#r27">[27]</a></td></tr>
-          <tr><td>5 章の割り当て</td><td data-l="状態">案</td><td data-l="中身">RTX 6000 の PC とリモートの PC の関係が分からないので、両方の場合を書いた</td></tr>
+          <tr><td>unitree_IL_lerobot の GR00T</td><td data-l="状態">未確認</td><td data-l="中身">どの版の GR00T か、<code>eval_g1.py</code> で N1.7 の方策を動かせるかは、README から分からない<a class="r" href="#r31">[31]</a></td></tr>
+          <tr><td>dex1_1_service の置き場所</td><td data-l="状態">未確認</td><td data-l="中身">xr_teleoperate の README には書かれていない<a class="r" href="#r27">[27]</a>。dex1_1_service のリポジトリで確かめる</td></tr>
+          <tr><td>6 章の割り当て</td><td data-l="状態">案</td><td data-l="中身">RTX 6000 Ada の PC とリモートの PC の関係が分からないので、両方の場合を書いた</td></tr>
         </tbody>
       </table></div>
     </section>
@@ -553,37 +505,31 @@ footer p{margin:0}
         <li id="r15">NVIDIA, "Simulation Workflow"（docs.nvidia.com にあった旧版のコース）. <a href="https://docs.nvidia.com/learning/physical-ai/gr00t-e2e-workflow/latest/simulation-workflow/sim-overview.html">docs.nvidia.com/learning/physical-ai/gr00t-e2e-workflow/…/sim-overview.html</a>。旧版のページは新しい場所へ転送されることがある</li>
         <li id="r16">NVIDIA, "Prerequisites"（同じ旧版のコース）. <a href="https://docs.nvidia.com/learning/physical-ai/gr00t-e2e-workflow/latest/getting-started/prerequisites.html">…/getting-started/prerequisites.html</a></li>
         <li id="r17">NVIDIA, "Isaac GR00T"（GR00T N1.7 の README）. <a href="https://github.com/NVIDIA/Isaac-GR00T">github.com/NVIDIA/Isaac-GR00T</a></li>
-        <li id="r18">E. Llontop, B. Neel, "Develop Humanoid Robot Policies End-to-End with NVIDIA Isaac GR00T," NVIDIA Technical Blog, 2026-07-07. <a href="https://developer.nvidia.com/blog/develop-humanoid-robot-policies-end-to-end-with-nvidia-isaac-gr00t/">developer.nvidia.com/blog/…</a></li>
-        <li id="r19">NVIDIA, Isaac Teleop の文書, "Ecosystem". <a href="https://nvidia.github.io/IsaacTeleop/main/overview/ecosystem.html">nvidia.github.io/IsaacTeleop/main/overview/ecosystem.html</a></li>
-        <li id="r20">NVIDIA, Isaac Lab の文書, "Isaac Capture". <a href="https://docs.nvidia.com/isaaclab/features/isaac-capture">docs.nvidia.com/isaaclab/features/isaac-capture</a></li>
-        <li id="r21">NVIDIA, "Isaac Lab-Arena"（README）. <a href="https://github.com/isaac-sim/IsaacLab-Arena">github.com/isaac-sim/IsaacLab-Arena</a></li>
-        <li id="r22">NVIDIA, Isaac ROS, "isaac_ros_unitree_g1_teleop_bringup". <a href="https://nvidia-isaac-ros.github.io/repositories_and_packages/isaac_ros_physical_ai/isaac_ros_unitree_g1_teleop_bringup/index.html">nvidia-isaac-ros.github.io/…/isaac_ros_unitree_g1_teleop_bringup</a></li>
-        <li id="r23">NVIDIA, Isaac ROS, "isaac_ros_unitree_g1_gr00t". <a href="https://nvidia-isaac-ros.github.io/repositories_and_packages/isaac_ros_physical_ai/isaac_ros_unitree_g1_gr00t/index.html">nvidia-isaac-ros.github.io/…/isaac_ros_unitree_g1_gr00t</a></li>
-        <li id="r24">NVIDIA, Isaac ROS, "Isaac ROS Physical AI". <a href="https://nvidia-isaac-ros.github.io/repositories_and_packages/isaac_ros_physical_ai/index.html">nvidia-isaac-ros.github.io/…/isaac_ros_physical_ai</a></li>
-        <li id="r25">NVIDIA, Isaac ROS, "isaac_ros_unitree_g1_cloud_control_bringup". <a href="https://nvidia-isaac-ros.github.io/repositories_and_packages/isaac_ros_physical_ai/isaac_ros_unitree_g1_cloud_control_bringup/index.html">nvidia-isaac-ros.github.io/…/isaac_ros_unitree_g1_cloud_control_bringup</a></li>
-        <li id="r26">NVIDIA GEAR, GR00T-WholeBodyControl の文書, "VLA Workflow: Collect, Fine-tune, Deploy". <a href="https://nvlabs.github.io/GR00T-WholeBodyControl/tutorials/vla_workflow.html">nvlabs.github.io/GR00T-WholeBodyControl/tutorials/vla_workflow.html</a></li>
-        <li id="r27">同, "VR Teleop Setup". <a href="https://nvlabs.github.io/GR00T-WholeBodyControl/getting_started/vr_teleop_setup.html">getting_started/vr_teleop_setup.html</a></li>
-        <li id="r28">同, "Data Collection". <a href="https://nvlabs.github.io/GR00T-WholeBodyControl/tutorials/data_collection.html">tutorials/data_collection.html</a></li>
-        <li id="r29">同, "Installation (Deploy)". <a href="https://nvlabs.github.io/GR00T-WholeBodyControl/getting_started/installation_deploy.html">getting_started/installation_deploy.html</a></li>
-        <li id="r30">同, トップページ. <a href="https://nvlabs.github.io/GR00T-WholeBodyControl/">nvlabs.github.io/GR00T-WholeBodyControl</a></li>
-        <li id="r31">Z. Luo et al., "SONIC: Supersizing Motion Tracking for Natural Humanoid Whole-Body Control," arXiv:2511.07820. <a href="https://arxiv.org/abs/2511.07820">arxiv.org/abs/2511.07820</a></li>
-        <li id="r32">NVIDIA, "WBC-AGILE"（README）. <a href="https://github.com/nvidia-isaac/WBC-AGILE">github.com/nvidia-isaac/WBC-AGILE</a>。論文は arXiv:2603.20147</li>
-        <li id="r33">Z. Zhao et al., "XRoboToolkit: A Cross-Platform Framework for Robot Teleoperation," arXiv:2508.00097. <a href="https://arxiv.org/abs/2508.00097">arxiv.org/abs/2508.00097</a></li>
-        <li id="r34">NVIDIA, Isaac OS の文書, "GR00T + WBC: Real Robot". <a href="https://docs.nvidia.com/isaac-os/tutorials/gr00t-wbc/real-robot">docs.nvidia.com/isaac-os/tutorials/gr00t-wbc/real-robot</a></li>
-        <li id="r35">Unitree Robotics, "xr_teleoperate"（README）. <a href="https://github.com/unitreerobotics/xr_teleoperate">github.com/unitreerobotics/xr_teleoperate</a></li>
-        <li id="r36">Unitree Robotics, "unitree_sim_isaaclab"（README）. <a href="https://github.com/unitreerobotics/unitree_sim_isaaclab">github.com/unitreerobotics/unitree_sim_isaaclab</a></li>
-        <li id="r37">Weston Robot, "Unitree G1 User Guide". <a href="https://westonrobot.github.io/docs-legacy/robot_user_guide/unitree/g1.html">westonrobot.github.io/…/unitree/g1.html</a></li>
-        <li id="r38">Unitree Robotics の GitHub. <a href="https://github.com/unitreerobotics">github.com/unitreerobotics</a></li>
-        <li id="r39">NVIDIA, "Isaac ROS Setup on Thor"（docs.nvidia.com にあった旧版のコース）. <a href="https://docs.nvidia.com/learning/physical-ai/gr00t-e2e-workflow/latest/real-robot-workflow/isaac-ros-setup.html">…/real-robot-workflow/isaac-ros-setup.html</a></li>
-        <li id="r40">NVIDIA, "Real Robot Workflow"（同じ旧版のコース。手順ごとに動く計算機の表）. <a href="https://docs.nvidia.com/learning/physical-ai/gr00t-e2e-workflow/latest/real-robot-workflow/real-overview.html">…/real-robot-workflow/real-overview.html</a></li>
+        <li id="r18">NVIDIA, Isaac Teleop の文書, "Ecosystem". <a href="https://nvidia.github.io/IsaacTeleop/main/overview/ecosystem.html">nvidia.github.io/IsaacTeleop/main/overview/ecosystem.html</a></li>
+        <li id="r19">NVIDIA, Isaac Lab の文書, "Isaac Capture". <a href="https://docs.nvidia.com/isaaclab/features/isaac-capture">docs.nvidia.com/isaaclab/features/isaac-capture</a></li>
+        <li id="r20">NVIDIA, "Isaac Lab-Arena"（README）. <a href="https://github.com/isaac-sim/IsaacLab-Arena">github.com/isaac-sim/IsaacLab-Arena</a></li>
+        <li id="r21">NVIDIA, Isaac ROS, "isaac_ros_unitree_g1_teleop_bringup". <a href="https://nvidia-isaac-ros.github.io/repositories_and_packages/isaac_ros_physical_ai/isaac_ros_unitree_g1_teleop_bringup/index.html">nvidia-isaac-ros.github.io/…/isaac_ros_unitree_g1_teleop_bringup</a></li>
+        <li id="r22">NVIDIA, Isaac ROS, "isaac_ros_unitree_g1_gr00t". <a href="https://nvidia-isaac-ros.github.io/repositories_and_packages/isaac_ros_physical_ai/isaac_ros_unitree_g1_gr00t/index.html">nvidia-isaac-ros.github.io/…/isaac_ros_unitree_g1_gr00t</a></li>
+        <li id="r23">NVIDIA, Isaac ROS, "isaac_ros_unitree_g1_cloud_control_bringup". <a href="https://nvidia-isaac-ros.github.io/repositories_and_packages/isaac_ros_physical_ai/isaac_ros_unitree_g1_cloud_control_bringup/index.html">nvidia-isaac-ros.github.io/…/isaac_ros_unitree_g1_cloud_control_bringup</a></li>
+        <li id="r24">NVIDIA GEAR, GR00T-WholeBodyControl の文書, "VLA Workflow: Collect, Fine-tune, Deploy". <a href="https://nvlabs.github.io/GR00T-WholeBodyControl/tutorials/vla_workflow.html">nvlabs.github.io/GR00T-WholeBodyControl/tutorials/vla_workflow.html</a></li>
+        <li id="r25">同, "Installation (Deploy)". <a href="https://nvlabs.github.io/GR00T-WholeBodyControl/getting_started/installation_deploy.html">getting_started/installation_deploy.html</a></li>
+        <li id="r26">NVIDIA, "WBC-AGILE"（README）. <a href="https://github.com/nvidia-isaac/WBC-AGILE">github.com/nvidia-isaac/WBC-AGILE</a>。論文は arXiv:2603.20147</li>
+        <li id="r27">Unitree Robotics, "xr_teleoperate"（README）. <a href="https://github.com/unitreerobotics/xr_teleoperate">github.com/unitreerobotics/xr_teleoperate</a></li>
+        <li id="r28">Unitree Robotics, "unitree_sim_isaaclab"（README）. <a href="https://github.com/unitreerobotics/unitree_sim_isaaclab">github.com/unitreerobotics/unitree_sim_isaaclab</a></li>
+        <li id="r29">Weston Robot, "Unitree G1 User Guide". <a href="https://westonrobot.github.io/docs-legacy/robot_user_guide/unitree/g1.html">westonrobot.github.io/…/unitree/g1.html</a></li>
+        <li id="r30">Unitree Robotics の GitHub. <a href="https://github.com/unitreerobotics">github.com/unitreerobotics</a></li>
+        <li id="r31">Unitree Robotics, "unitree_IL_lerobot"（README）. <a href="https://github.com/unitreerobotics/unitree_IL_lerobot">github.com/unitreerobotics/unitree_IL_lerobot</a></li>
+        <li id="r32">Hugging Face, LeRobot の文書, "Unitree G1". <a href="https://huggingface.co/docs/lerobot/en/unitree_g1">huggingface.co/docs/lerobot/en/unitree_g1</a></li>
+        <li id="r33">Hugging Face, "LeRobot v0.6.0: Imagine, Evaluate, Improve," 2026-07-07. <a href="https://huggingface.co/blog/lerobot-release-v060">huggingface.co/blog/lerobot-release-v060</a></li>
+        <li id="r34">NVIDIA, "NVIDIA Isaac Teleop and GR00T 1.7 Open VLA Model Available in LeRobot," Hugging Face Blog, 2026-07-07. <a href="https://huggingface.co/blog/nvidia/nvidia-isaac-teleop-and-gr00t17-in-lerobot">huggingface.co/blog/nvidia/nvidia-isaac-teleop-and-gr00t17-in-lerobot</a></li>
       </ol>
-      <p>公式の文書の図は載せていない。図は文書の説明をもとにこの資料で描いたもので、流れを簡単にするために省いた部品がある（8 章）。</p>
+      <p>公式の文書の図は載せていない。図は文書の説明をもとにこの資料で描いたもので、流れを簡単にするために省いた部品がある（9 章）。</p>
     </section>
   </main>
 </div>
 <footer>
   <div class="wrap">
-    <p>2026年12月11日作成。<a href="https://github.com/mamoru1126/study_g1_GR00T">mamoru1126/study_g1_GR00T</a></p>
+    <p>2026年12月11日作成、同日更新。<a href="https://github.com/mamoru1126/study_g1_GR00T">mamoru1126/study_g1_GR00T</a></p>
   </div>
 </footer>
 <script>
