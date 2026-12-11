@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Unitree G1 と GR00T の勉強の資料</title>
+<meta name="description" content="Unitree G1 に GR00T N1.7 で作業を覚えさせるための、学習ロードマップとソフトウェア構成の資料の一覧。">
+<style>
+:root{
+  --paper:#F2F4F6; --sheet:#FFFFFF; --ink:#18222D; --steel:#56626E; --line:#C9D1D9;
+  --panel:#1B232C; --lamp:#F2A900; --vlm:#3949AB;
+  --sans:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans JP","Noto Sans CJK JP",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.8}
+.wrap{max-width:46rem;margin:0 auto;padding:0 20px}
+header{background:var(--sheet);border-bottom:1px solid var(--line);padding:40px 0 30px}
+h1{font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.4;margin:0 0 .4em;word-break:auto-phrase;text-wrap:balance}
+header p{margin:0;color:var(--steel)}
+main{padding:30px 0 70px}
+ol.docs{list-style:none;margin:0;padding:0}
+ol.docs li{background:var(--sheet);border:1px solid var(--line);border-radius:6px;margin:0 0 14px}
+ol.docs a{display:block;padding:18px 20px;color:inherit;text-decoration:none}
+ol.docs a:hover h2,ol.docs a:focus-visible h2{text-decoration:underline;text-underline-offset:.2em}
+ol.docs a:focus-visible{outline:3px solid var(--lamp);outline-offset:2px;border-radius:6px}
+ol.docs time{display:inline-block;background:var(--panel);color:var(--lamp);font-size:.8rem;font-weight:700;padding:.1em .6em;border-radius:4px;font-variant-numeric:tabular-nums}
+ol.docs h2{font-size:1.15rem;line-height:1.5;margin:.5em 0 .3em;color:var(--vlm);word-break:auto-phrase}
+ol.docs p{margin:0;font-size:.92rem;line-height:1.7}
+footer{font-size:.84rem;color:var(--steel);padding:0 0 30px}
+footer a{color:var(--vlm)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Unitree G1 と GR00T の勉強の資料</h1>
+    <p>Unitree G1 に、NVIDIA の GR00T N1.7 で作業を覚えさせるための勉強の資料をまとめる。</p>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <ol class="docs">
+      <li>
+        <a href="roadmap/">
+          <time datetime="2026-12-11">2026-12-11</time>
+          <h2>Unitree G1 と GR00T N1.7 の学習ロードマップ｜何ができるか、どの順で進めるか</h2>
+          <p>G1、PICO 4 Ultra、RTX 6000 で何ができるかの一覧と、機械学習の前提なしから実機で動かすまでの 9 段階。Thor がない場合の実機の経路の選び方、つまずきやすいところ、用語。</p>
+        </a>
+      </li>
+      <li>
+        <a href="software/">
+          <time datetime="2026-12-11">2026-12-11</time>
+          <h2>Unitree G1 と GR00T のソフトウェア構成｜シミュレーション、実機、手元の機材での配置</h2>
+          <p>集める、変換、学習、評価、動かすの 5 層と、シミュと実機（Thor）の構成図。Thor がないときの 2 つの候補（SONIC、x86 の Isaac ROS）、手元の機材への割り当ての案、データの約束ごと、版の一覧。</p>
+        </a>
+      </li>
+    </ol>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <a href="https://github.com/mamoru1126/study_g1_GR00T">mamoru1126/study_g1_GR00T</a>
+  </div>
+</footer>
+</body>
+</html>
